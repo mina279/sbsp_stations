@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBSP — Problems & Prospects</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#000410;--space:#020918;
+  --cyan:#00f5ff;--gold:#ffd060;--green:#00ff9d;--red:#ff3a5c;
+  --text:rgba(200,230,255,0.85);--muted:rgba(100,160,200,0.55);
+  --panel:rgba(0,20,55,0.7);--border:rgba(0,200,255,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);font-family:'Inter',sans-serif;color:var(--text)}
+#starfield{position:fixed;inset:0;z-index:0}
+
+/* ── TOP NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:300;background:rgba(0,4,16,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+#nav-top{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:46px}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:12px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase}
+.nav-right{display:flex;gap:8px;align-items:center}
+.nav-arr{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:rgba(0,200,255,0.07);color:var(--cyan);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.nav-arr:hover{background:rgba(0,200,255,0.22)}
+#fs-btn{padding:5px 12px;border:1px solid var(--border);background:rgba(0,200,255,0.07);color:var(--cyan);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;border-radius:4px;transition:all .2s;text-transform:uppercase}
+#fs-btn:hover{background:rgba(0,200,255,0.2)}
+
+/* ── CONTENT NAV (TOC) ── */
+#toc{display:flex;align-items:center;gap:2px;padding:0 12px 6px;overflow-x:auto;scrollbar-width:none}
+#toc::-webkit-scrollbar{display:none}
+.toc-btn{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1.5px;color:rgba(100,160,200,0.55);white-space:nowrap;padding:4px 10px;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:all .25s;text-transform:uppercase;background:none}
+.toc-btn:hover{color:var(--cyan);border-color:rgba(0,245,255,0.2)}
+.toc-btn.on{color:var(--cyan);border-color:rgba(0,245,255,0.5);background:rgba(0,245,255,0.08);font-weight:500}
+.toc-sep{color:rgba(0,200,255,0.15);font-size:10px;margin:0 2px}
+
+/* ── SLIDES ── */
+.slides{position:fixed;left:0;right:0;bottom:0;z-index:1}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s ease;overflow:hidden}
+.slide.on{opacity:1;pointer-events:all}
+
+/* ── PROGRESS ── */
+#prog{position:fixed;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold));z-index:400;transition:width .5s ease}
+#sc{position:fixed;bottom:8px;right:14px;z-index:400;font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+
+/* ── SLIDE 1: TITLE ── */
+#s1{background:transparent}
+#hero-canvas{position:absolute;inset:0;pointer-events:none}
+.title-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2}
+.school-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(0,245,255,0.6);text-transform:uppercase;margin-bottom:18px;border:1px solid rgba(0,245,255,0.2);padding:5px 14px;border-radius:20px;background:rgba(0,245,255,0.05)}
+.title-main{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(30px,5.5vw,76px);line-height:.95;letter-spacing:2px;color:#fff;text-shadow:0 0 80px rgba(0,245,255,0.4);margin-bottom:8px}
+.title-main span{color:var(--cyan)}
+.title-sub{font-family:'DM Mono',monospace;font-size:clamp(9px,1.3vw,13px);letter-spacing:6px;color:rgba(200,230,255,0.55);margin-bottom:30px;text-transform:uppercase}
+.authors-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.author-pill{background:rgba(0,20,55,0.7);border:1px solid rgba(0,200,255,0.2);border-radius:12px;padding:12px 20px;backdrop-filter:blur(10px)}
+.author-pill .role{font-size:8px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:5px;font-family:'DM Mono',monospace}
+.author-pill .name{font-size:13px;color:#fff;font-weight:600;line-height:1.4}
+.meta-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:rgba(255,208,96,0.08);border:1px solid rgba(255,208,96,0.3);border-radius:20px;padding:4px 12px;font-size:10px;color:var(--gold);font-family:'DM Mono',monospace;letter-spacing:1px}
+
+/* ── SLIDE 2: GOALS ── */
+.s2-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px;width:92%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.goal-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden;cursor:pointer;transition:all .35s;display:flex;flex-direction:column}
+.goal-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:0;transition:opacity .3s}
+.goal-card:hover::after,.goal-card.open::after{opacity:1}
+.goal-card:hover,.goal-card.open{border-color:rgba(0,245,255,0.4);box-shadow:0 0 30px rgba(0,245,255,0.08)}
+.gc-icon{font-size:24px;margin-bottom:8px;display:block}
+.gc-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+.gc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:6px}
+.gc-body{font-size:10.5px;color:var(--text);line-height:1.65;flex:1}
+.gc-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:3px}
+.gc-list li{font-size:10.5px;color:var(--text);line-height:1.5;padding-left:12px;position:relative}
+.gc-list li::before{content:'›';position:absolute;left:0;color:var(--cyan)}
+
+/* ── SLIDE 3: HISTORY ── */
+.history-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(18px,2.5vw,30px);color:var(--cyan);letter-spacing:3px;text-align:center;margin-bottom:18px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,245,255,0.4)}
+.timeline-wrap{width:96%;max-width:1300px;position:relative}
+.tl-line{position:absolute;top:36px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),var(--cyan),transparent)}
+.tl-nodes{display:flex;justify-content:space-between;position:relative}
+.tl-node{flex:1;display:flex;flex-direction:column;align-items:center;cursor:default}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);margin-bottom:14px;position:relative;z-index:2}
+.tl-year{font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:2px;margin-bottom:6px;text-align:center}
+.tl-card{background:rgba(0,15,40,0.9);border:1px solid rgba(0,200,255,0.15);border-radius:10px;padding:10px 12px;font-size:10px;color:rgba(200,230,255,0.75);line-height:1.55;text-align:left;max-width:200px}
+.tl-card strong{display:block;color:var(--cyan);font-size:11px;margin-bottom:5px;font-family:'Syne',sans-serif}
+.tl-card p{font-size:9.5px;line-height:1.55;color:rgba(180,210,255,0.75)}
+
+/* ── SLIDE 4: 3D COMPONENTS ── */
+.s4-layout{display:grid;grid-template-columns:1fr 310px;gap:14px;width:94%;max-width:1400px;margin:0 auto;height:100%;padding:10px 0;align-items:start}
+.model-wrap{position:relative;height:100%}
+#model-canvas{width:100%;height:100%;border-radius:14px;border:1px solid var(--border);cursor:grab;display:block}
+#model-canvas:active{cursor:grabbing}
+.model-hint{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;text-align:center;padding:4px 0;position:absolute;bottom:6px;left:0;right:0}
+.comp-panel{display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:calc(100vh - 100px);scrollbar-width:thin;scrollbar-color:rgba(0,200,255,0.15) transparent}
+.comp-panel::-webkit-scrollbar{width:3px}
+.comp-panel::-webkit-scrollbar-thumb{background:rgba(0,200,255,0.2);border-radius:2px}
+.comp-item{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;transition:all .25s}
+.comp-item:hover,.comp-item.sel{border-color:rgba(0,245,255,0.45);background:rgba(0,40,100,0.6)}
+.comp-item .ci-h{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.comp-item .ci-num{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:rgba(0,245,255,0.2);line-height:1}
+.comp-item .ci-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff}
+.comp-item .ci-desc{font-size:9.5px;color:var(--text);line-height:1.6;display:none}
+.comp-item.sel .ci-desc{display:block}
+.comp-panel-title{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--cyan);letter-spacing:2px;text-shadow:0 0 20px rgba(0,245,255,0.3);margin-bottom:4px;text-transform:uppercase}
+
+/* ── SLIDE 5: ORBITS ── */
+.s5-layout{display:grid;grid-template-columns:1fr 300px;gap:14px;width:94%;max-width:1400px;margin:0 auto;height:100%;padding:10px 0}
+.orbit-viz-wrap{position:relative;height:100%}
+#orbit-canvas{width:100%;height:100%;border-radius:14px;border:1px solid var(--border);display:block}
+.orbit-panel{display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:calc(100vh - 100px)}
+.orbit-btn{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 13px;cursor:pointer;transition:all .25s;text-align:left}
+.orbit-btn:hover,.orbit-btn.sel{border-color:var(--orbit-color,var(--cyan));background:rgba(0,40,80,0.5)}
+.orbit-btn .ob-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;margin-bottom:2px}
+.orbit-btn .ob-alt{font-family:'DM Mono',monospace;font-size:8px;color:var(--orbit-color,var(--cyan));letter-spacing:1px}
+.orbit-info{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:13px;flex:1;min-height:0}
+.orbit-info-content{display:none}
+.orbit-info-content.show{display:block}
+.orbit-info-content h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:8px}
+.orbit-kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:10px}
+.orbit-kv .k{color:var(--muted)}
+.orbit-kv .v{font-family:'DM Mono',monospace;color:var(--gold);font-size:9px}
+.orbit-body{font-size:10px;color:var(--text);line-height:1.65;margin-top:8px}
+.orbit-panel-title{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+
+/* ── SLIDE 6: TRANSMISSION ── */
+.s6-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:92%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.beam-anim-wrap{position:relative;height:100%}
+#beam-canvas{width:100%;height:100%;border-radius:14px;border:1px solid var(--border);display:block;cursor:pointer}
+.trans-cards{display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:calc(100vh - 100px)}
+.trans-slide-title{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+.method-card{background:var(--panel);border-radius:13px;padding:16px;border-top:2px solid transparent;cursor:pointer;transition:all .3s}
+.method-card.micro{border-top-color:var(--cyan)}
+.method-card.laser{border-top-color:#ff6030}
+.method-card.active-mode{box-shadow:0 0 20px rgba(0,245,255,0.15)}
+.method-card.laser.active-mode{box-shadow:0 0 20px rgba(255,96,48,0.2)}
+.method-card h3{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;margin-bottom:7px}
+.method-card p{font-size:10px;color:var(--text);line-height:1.65}
+.pro-con{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.pro,.con{padding:7px;border-radius:7px;font-size:9.5px;line-height:1.5}
+.pro{background:rgba(0,245,255,0.05);border:1px solid rgba(0,245,255,0.15);color:rgba(200,230,255,0.75)}
+.con{background:rgba(255,58,92,0.05);border:1px solid rgba(255,58,92,0.15);color:rgba(255,200,200,0.75)}
+.pro-label{color:var(--cyan);font-weight:700;font-size:8px;letter-spacing:2px;display:block;margin-bottom:3px;font-family:'DM Mono',monospace}
+.con-label{color:var(--red);font-weight:700;font-size:8px;letter-spacing:2px;display:block;margin-bottom:3px;font-family:'DM Mono',monospace}
+.formula-box{background:rgba(0,0,0,0.45);border:1px solid rgba(0,245,255,0.2);border-radius:9px;padding:11px;font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);text-align:center}
+
+/* ── SLIDE 7: CALCULATIONS ── */
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:10px;width:94%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.calc-card{background:var(--panel);border:1px solid rgba(0,245,255,0.12);border-radius:14px;padding:18px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.calc-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--gold))}
+.calc-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+.calc-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:8px}
+.calc-formula{background:rgba(0,0,0,0.4);border:1px solid rgba(255,208,96,0.25);border-radius:8px;padding:10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);margin:8px 0;text-align:center;line-height:1.6}
+.calc-result{font-size:10px;color:rgba(200,230,255,0.7);line-height:1.6;flex:1}
+.calc-hl{color:var(--green);font-weight:600}
+.calc-banner{grid-column:1/-1;background:linear-gradient(135deg,rgba(0,245,255,0.06),rgba(255,208,96,0.04));border:1px solid rgba(0,245,255,0.2);border-radius:14px;padding:16px 24px;display:flex;align-items:center;gap:20px}
+.calc-banner-icon{font-size:36px;flex-shrink:0}
+.calc-banner-txt{font-size:11px;color:rgba(200,230,255,0.75);line-height:1.7}
+.calc-banner-txt strong{color:var(--cyan);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* ── SLIDE 8: ADVANTAGES (circular) ── */
+.adv-wrap{width:94%;max-width:1300px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.adv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.adv-card{background:var(--panel);border:1px solid rgba(0,245,255,0.1);border-radius:16px;padding:18px;position:relative;overflow:hidden;transition:all .35s;cursor:default;display:flex;flex-direction:column}
+.adv-card:hover{border-color:rgba(0,245,255,0.4);transform:translateY(-3px);box-shadow:0 14px 42px rgba(0,0,0,0.5)}
+.adv-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--gold))}
+.adv-icon{font-size:clamp(24px,3vw,38px);margin-bottom:9px}
+.adv-title{font-family:'Syne',sans-serif;font-size:clamp(11px,1.2vw,14px);font-weight:700;color:#fff;margin-bottom:6px}
+.adv-body{font-size:clamp(9px,0.9vw,11px);color:var(--text);line-height:1.65;flex:1}
+.adv-src{font-family:'DM Mono',monospace;font-size:8px;color:rgba(0,245,255,0.4);margin-top:6px}
+
+/* ── SLIDE 9: LIMITATIONS ── */
+.lim-wrap{width:94%;max-width:1300px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.lim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lim-card{background:rgba(12,3,8,0.75);border:1px solid rgba(255,58,92,0.15);border-radius:16px;padding:18px;transition:all .3s;cursor:default;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.lim-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--red),rgba(255,58,92,0.3))}
+.lim-card:hover{border-color:rgba(255,58,92,0.45);transform:translateY(-3px);box-shadow:0 0 24px rgba(255,58,92,0.12)}
+.lim-icon{font-size:clamp(22px,2.8vw,36px);margin-bottom:8px}
+.lim-title{font-family:'Syne',sans-serif;font-size:clamp(11px,1.2vw,13px);font-weight:700;color:#ff8a8a;margin-bottom:6px}
+.lim-body{font-size:clamp(9px,0.9vw,11px);color:rgba(255,200,200,0.7);line-height:1.6;flex:1}
+.lim-src{font-family:'DM Mono',monospace;font-size:8px;color:rgba(255,58,92,0.4);margin-top:5px}
+
+/* ── SLIDE 10: INTERNATIONAL ── */
+.intl-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px;width:94%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.intl-slide-title{grid-column:1/-1;font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(18px,2.5vw,30px);color:var(--cyan);letter-spacing:3px;text-align:center;margin-bottom:4px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,245,255,0.4)}
+.country-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;transition:all .3s;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.country-card:hover{border-color:rgba(0,245,255,0.4);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.country-flag{font-size:clamp(20px,2.5vw,32px);margin-bottom:6px}
+.country-name{font-family:'Syne',sans-serif;font-size:clamp(11px,1.2vw,15px);font-weight:700;color:var(--cyan);margin-bottom:2px;letter-spacing:1px}
+.country-proj{font-family:'DM Mono',monospace;font-size:8px;color:var(--gold);letter-spacing:2px;margin-bottom:7px;text-transform:uppercase}
+.country-body{font-size:clamp(9px,0.9vw,11px);color:var(--text);line-height:1.6;flex:1}
+.status-chip{display:inline-block;font-size:7px;padding:2px 8px;border-radius:10px;margin-top:6px;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',monospace}
+.active{background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.3);color:var(--cyan)}
+.planning{background:rgba(255,208,96,0.08);border:1px solid rgba(255,208,96,0.3);color:var(--gold)}
+.concept{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.4)}
+
+/* ── SLIDE 11: MICROWAVE SAFETY ── */
+.safe-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:92%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.safe-left{display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:100%}
+.safe-right{display:flex;flex-direction:column;gap:9px}
+.safe-title{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+.safe-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.safe-card h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;margin-bottom:6px}
+.safe-card p{font-size:10px;color:var(--text);line-height:1.65}
+.sar-table{width:100%;border-collapse:collapse;margin-top:8px}
+.sar-table th{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;padding:5px 8px;text-align:left;border-bottom:1px solid rgba(0,245,255,0.2)}
+.sar-table td{font-size:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--text)}
+.sar-table td:last-child{font-family:'DM Mono',monospace;color:var(--gold);font-size:9px}
+#sar-canvas{width:100%;border-radius:12px;border:1px solid var(--border);display:block}
+.risk-row{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;background:var(--panel);border-radius:9px;border:1px solid var(--border)}
+.risk-icon{font-size:18px;flex-shrink:0;padding-top:2px}
+.risk-txt{font-size:10px;color:var(--text);line-height:1.6}
+.risk-txt strong{color:var(--gold);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:2px}
+
+/* ── SLIDE 12: ECONOMIC ── */
+.eco-layout{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px;width:92%;max-width:1300px;margin:0 auto;height:100%;padding:10px 0}
+.eco-title-row{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.eco-slide-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(18px,2.5vw,28px);color:var(--cyan);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,245,255,0.3)}
+.eco-sub{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+.eco-col{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.eco-item{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;position:relative;overflow:hidden}
+.eco-item::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.eco-item.launch::before{background:linear-gradient(90deg,var(--red),transparent)}
+.eco-item.assembly::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.eco-item.ops::before{background:linear-gradient(90deg,var(--cyan),transparent)}
+.eco-item.compare::before{background:linear-gradient(90deg,var(--green),transparent)}
+.eco-item h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.eco-item p{font-size:10px;color:var(--text);line-height:1.65}
+.eco-stat{display:inline-block;background:rgba(0,0,0,0.4);border:1px solid rgba(255,208,96,0.25);border-radius:6px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);margin:4px 2px}
+#eco-canvas{width:100%;flex:1;border-radius:13px;border:1px solid var(--border);display:block;min-height:200px}
+
+/* ── SLIDE 13: CONCLUSION ── */
+.concl-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:90%;max-width:1200px;margin:0 auto;height:100%;padding:10px 0;align-items:center}
+.concl-left{display:flex;flex-direction:column;gap:12px}
+.concl-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(22px,3vw,48px);color:#fff;line-height:1;letter-spacing:2px}
+.concl-title span{color:var(--cyan)}
+.concl-final{font-size:clamp(11px,1.2vw,14px);color:rgba(255,255,255,0.65);line-height:1.9;border-top:1px solid rgba(0,245,255,0.15);padding-top:14px;font-style:italic}
+.concl-final em{color:var(--gold)}
+.concl-points{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.concl-point{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px}
+.concl-point strong{display:block;color:var(--cyan);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.concl-point p{font-size:10px;color:var(--text);line-height:1.6}
+.concl-right{display:flex;align-items:center;justify-content:center;height:100%}
+#concl-canvas{width:100%;height:100%;max-height:380px;border-radius:18px;border:1px solid var(--border)}
+
+/* ── SLIDE 14: REFERENCES ── */
+.refs-layout{width:88%;max-width:1000px;margin:0 auto;height:100%;padding:8px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(0,200,255,0.15) transparent}
+.refs-layout::-webkit-scrollbar{width:4px}
+.refs-layout::-webkit-scrollbar-thumb{background:rgba(0,200,255,0.2);border-radius:2px}
+.refs-title{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--cyan);letter-spacing:3px;text-shadow:0 0 30px rgba(0,245,255,0.3);margin-bottom:16px;text-transform:uppercase}
+.ref-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);transition:all .2s}
+.ref-item:hover{border-bottom-color:rgba(0,245,255,0.2)}
+.ref-num{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:rgba(0,245,255,0.25);min-width:26px}
+.ref-body .ref-tag{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:2px}
+.ref-body .ref-title{font-size:11px;color:#fff;font-weight:600;margin-bottom:2px}
+.ref-body .ref-meta{font-size:9.5px;color:var(--muted);line-height:1.5;font-family:'DM Mono',monospace}
+
+/* SLIDE BODY WRAPPER */
+.slide-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.88);display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+#modal.show{display:flex}
+.modal-box{background:linear-gradient(135deg,#060e24,#020918);border:1px solid rgba(0,245,255,0.25);border-radius:18px;width:90%;max-width:500px;max-height:78vh;overflow-y:auto;padding:28px;position:relative;box-shadow:0 0 60px rgba(0,245,255,0.12)}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:1px solid rgba(255,255,255,0.15);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--cyan);margin-bottom:14px}
+.modal-content{font-size:12px;color:var(--text);line-height:1.75}
+
+@keyframes floatA{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(1.5deg)}50%{transform:translateY(-18px) rotate(-1deg)}}
+@keyframes floatC{0%,100%{transform:translateY(-6px) rotate(-0.5deg)}50%{transform:translateY(6px) rotate(0.5deg)}}
+
+@media(max-width:900px){
+  .s4-layout,.s5-layout,.s6-layout,.safe-layout,.eco-layout,.concl-layout{grid-template-columns:1fr}
+  .adv-grid,.lim-grid{grid-template-columns:1fr 1fr}
+  .intl-grid{grid-template-columns:1fr 1fr}
+  .calc-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<div id="nav">
+  <div id="nav-top">
+    <div class="nav-logo">SBSP · Solar Power</div>
+    <div class="nav-right">
+      <button class="nav-arr" id="prev">◀</button>
+      <button class="nav-arr" id="next">▶</button>
+      <button id="fs-btn">⛶ Fullscreen</button>
+    </div>
+  </div>
+  <div id="toc"></div>
+</div>
+
+<div class="slides" id="slides">
+
+<!-- ══ S1: TITLE ══ -->
+<div class="slide on" id="s1">
+  <canvas id="hero-canvas"></canvas>
+  <div class="title-center">
+    <div class="school-tag">ГБНОУ «Республиканский Лицей–Интернат «Эрудит»</div>
+    <div class="title-main">PROBLEMS &amp;<br><span>PROSPECTS</span></div>
+    <div class="title-sub">Space-Based Solar Power Stations</div>
+    <div class="authors-row">
+      <div class="author-pill">
+        <div class="role">Authors · 10Г Class</div>
+        <div class="name">Жир Мии Валерьевна<br>Жир Алисии Валерьевна</div>
+      </div>
+      <div class="author-pill">
+        <div class="role">Scientific Supervisors</div>
+        <div class="name">Кравченко Оксана Анатольевна<br>Чушков Александр Анатольевич</div>
+      </div>
+    </div>
+    <div class="meta-chips">
+      <div class="chip">📍 Donetsk</div>
+      <div class="chip">📅 2026</div>
+      <div class="chip">🏫 Individual Research Project</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2: GOALS ══ -->
+<div class="slide" id="s2">
+  <div class="slide-body" style="padding:12px">
+    <div class="s2-grid">
+      <div class="goal-card">
+        <span class="gc-icon">📌</span>
+        <div class="gc-label">Relevance</div>
+        <div class="gc-title">Why Now?</div>
+        <ul class="gc-list">
+          <li>Need for clean, reliable energy solutions</li>
+          <li>Governments and companies testing SBSP prototypes</li>
+          <li>Demand to reduce greenhouse gas emissions</li>
+          <li>Rapid development of space technologies</li>
+          <li>Growing global energy demand</li>
+        </ul>
+      </div>
+      <div class="goal-card">
+        <span class="gc-icon">🎯</span>
+        <div class="gc-label">Research Goal</div>
+        <div class="gc-title">Objective</div>
+        <div class="gc-body">Analyze the possibilities, challenges, and future potential of space-based solar power stations and determine how they could be used in the global energy system.</div>
+      </div>
+      <div class="goal-card">
+        <span class="gc-icon">💡</span>
+        <div class="gc-label">Significance</div>
+        <div class="gc-title">Why It Matters</div>
+        <div class="gc-body">This research bridges physics, engineering, economics, and law to show how SBSP could shape the future of clean, continuous energy. Results may be useful for students, teachers, and anyone interested in clean energy and space technologies.</div>
+      </div>
+      <div class="goal-card">
+        <span class="gc-icon">🔬</span>
+        <div class="gc-label">Methods</div>
+        <div class="gc-title">Approach</div>
+        <ul class="gc-list">
+          <li>Scientific articles, technical reports &amp; expert opinions</li>
+          <li>Comparing different SBSP designs and models</li>
+          <li>Analytical calculations on energy transmission</li>
+          <li>Economic, environmental &amp; legal assessment</li>
+          <li>Evaluation of advantages and limitations</li>
+        </ul>
+      </div>
+      <div class="goal-card">
+        <span class="gc-icon">📋</span>
+        <div class="gc-label">Object &amp; Subject</div>
+        <div class="gc-title">Study Focus</div>
+        <ul class="gc-list">
+          <li><b style="color:var(--cyan)">Object:</b> Space-based solar power stations</li>
+          <li><b style="color:var(--cyan)">Subject:</b> Technical, economic, environmental &amp; legal factors</li>
+          <li>Large SBSP systems transmitting energy to Earth</li>
+          <li>Open, publicly available information</li>
+        </ul>
+      </div>
+      <div class="goal-card" style="background:linear-gradient(135deg,rgba(255,208,96,0.05),rgba(0,245,255,0.04));border-color:rgba(255,208,96,0.25)">
+        <span class="gc-icon">💫</span>
+        <div class="gc-label" style="color:var(--gold)">Hypothesis</div>
+        <div class="gc-title">Our Prediction</div>
+        <div class="gc-body" style="font-style:italic;color:rgba(255,255,255,0.8)">If space technologies — reusable rockets, advanced materials, and wireless power transmission — continue to develop, then SBSP could become one of the most promising sources of <em style="color:var(--gold)">stable and environmentally friendly energy</em> in the future.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S3: HISTORY ══ -->
+<div class="slide" id="s3">
+  <div class="slide-body" style="padding:14px">
+    <div class="history-title">Historical Development</div>
+    <div class="timeline-wrap">
+      <div class="tl-line"></div>
+      <div class="tl-nodes">
+        <div class="tl-node">
+          <div class="tl-year">1880s–1900s</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card"><strong>Tesla's Experiments</strong><p>Nikola Tesla's Wardenclyffe Tower demonstrated that electrical energy could travel through the air via electromagnetic waves — the conceptual seed of wireless power transmission.</p></div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-year">1950s–60s</div>
+          <div class="tl-dot" style="background:var(--gold);box-shadow:0 0 14px var(--gold)"></div>
+          <div class="tl-card"><strong>Space Solar Begins</strong><p>Successful small-scale microwave lab experiments. Vanguard 1 (1958) — first solar-powered spacecraft. Isaac Asimov's "The Last Question" (1956) described an orbital solar station in fiction.</p></div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-year">1968</div>
+          <div class="tl-dot" style="width:18px;height:18px;background:var(--gold);box-shadow:0 0 20px var(--gold)"></div>
+          <div class="tl-card" style="border-color:rgba(255,208,96,0.4)"><strong style="color:var(--gold)">Glaser's Paper</strong><p>Aerospace engineer Peter Glaser published the first engineering proposal combining orbital solar arrays and microwave transmission — founding document of modern SBSP.</p></div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-year">1970s</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card"><strong>NASA/DoE Study</strong><p>NASA's Satellite Power System confirmed microwave physics were valid. Technology not yet ready. Temperature swings and radiation damage identified as key long-term concerns.</p></div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-year">2000s–2010s</div>
+          <div class="tl-dot" style="background:var(--green);box-shadow:0 0 14px var(--green)"></div>
+          <div class="tl-card" style="border-color:rgba(0,255,157,0.3)"><strong style="color:var(--green)">Modern Era</strong><p>Reusable rockets (SpaceX), modular satellites, AI beam-control, lightweight photovoltaic materials. Countries begin national SBSP programs. SBSP transitions from theory to prototyping.</p></div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-year">2023+</div>
+          <div class="tl-dot" style="width:18px;height:18px;background:var(--green);box-shadow:0 0 20px var(--green)"></div>
+          <div class="tl-card" style="border-color:rgba(0,255,157,0.4)"><strong style="color:var(--green)">First Prototypes</strong><p>Caltech SSPD-1 (2023): tested flexible solar panels and wireless power transmission in orbit. Japan's OHISAMA launched. China, ESA, Russia all running active SBSP programs.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S4: 3D COMPONENTS ══ -->
+<div class="slide" id="s4">
+  <div class="slide-body" style="padding:10px">
+    <div class="s4-layout">
+      <div class="model-wrap">
+        <canvas id="model-canvas"></canvas>
+        <div class="model-hint">🖱 DRAG TO ROTATE · SCROLL TO ZOOM</div>
+      </div>
+      <div>
+        <div class="comp-panel-title">SBSP Components</div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:8px">CLICK A COMPONENT</div>
+        <div class="comp-panel" id="comp-panel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S5: ORBITS ══ -->
+<div class="slide" id="s5">
+  <div class="slide-body" style="padding:10px">
+    <div class="s5-layout">
+      <div class="orbit-viz-wrap"><canvas id="orbit-canvas"></canvas></div>
+      <div>
+        <div class="orbit-panel-title">Orbital Placement Options</div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:7px">SELECT AN ORBIT TO EXPLORE</div>
+        <div class="orbit-panel" id="orbit-panel">
+          <button class="orbit-btn sel" style="--orbit-color:#00f5ff" data-orbit="geo" onclick="selectOrbit('geo',this)">
+            <div class="ob-name">GEO — Geostationary</div>
+            <div class="ob-alt">35,786 km · Best for SBSP</div>
+          </button>
+          <button class="orbit-btn" style="--orbit-color:#69f0ae" data-orbit="leo" onclick="selectOrbit('leo',this)">
+            <div class="ob-name">LEO — Low Earth Orbit</div>
+            <div class="ob-alt">160–2,000 km · Prototypes</div>
+          </button>
+          <button class="orbit-btn" style="--orbit-color:#ffab40" data-orbit="sso" onclick="selectOrbit('sso',this)">
+            <div class="ob-name">SSO — Sun-Synchronous</div>
+            <div class="ob-alt">~700 km · Experimental</div>
+          </button>
+          <button class="orbit-btn" style="--orbit-color:#ce93d8" data-orbit="cislunar" onclick="selectOrbit('cislunar',this)">
+            <div class="ob-name">Cislunar Space</div>
+            <div class="ob-alt">L1–L5 Lagrange Points</div>
+          </button>
+          <button class="orbit-btn" style="--orbit-color:#f5c842" data-orbit="lunar" onclick="selectOrbit('lunar',this)">
+            <div class="ob-name">Lunar Surface</div>
+            <div class="ob-alt">~384,400 km · Long-term vision</div>
+          </button>
+          <div class="orbit-info" id="orbit-info">
+            <div class="orbit-info-content show" id="oi-geo">
+              <h3>GEO — Geostationary</h3>
+              <div class="orbit-kv"><span class="k">Altitude</span><span class="v">35,786 km</span></div>
+              <div class="orbit-kv"><span class="k">Sunlight</span><span class="v">&gt;99%/year</span></div>
+              <div class="orbit-kv"><span class="k">SBSP rating</span><span class="v">★★★★★</span></div>
+              <div class="orbit-body">Fixed over one point — appears stationary from Earth. Satellites spend almost all their time in sunlight. The stable position allows a single ground rectenna to collect power without tracking. Primary choice for all major SBSP programs. However, the 36,000 km altitude requires large transmitting and receiving antennas.</div>
+            </div>
+            <div class="orbit-info-content" id="oi-leo">
+              <h3>LEO — Low Earth Orbit</h3>
+              <div class="orbit-kv"><span class="k">Altitude</span><span class="v">160–2,000 km</span></div>
+              <div class="orbit-kv"><span class="k">Orbital period</span><span class="v">~90 min</span></div>
+              <div class="orbit-kv"><span class="k">SBSP rating</span><span class="v">★★★☆☆</span></div>
+              <div class="orbit-body">Cheapest to reach with significantly lower launch costs. Shorter transmission distances allow smaller antennas. However, satellites experience frequent eclipses — energy storage or large constellations would be needed. Best suited for prototype testing, not operational baseload power.</div>
+            </div>
+            <div class="orbit-info-content" id="oi-sso">
+              <h3>SSO — Sun-Synchronous</h3>
+              <div class="orbit-kv"><span class="k">Altitude</span><span class="v">~600–800 km</span></div>
+              <div class="orbit-kv"><span class="k">Inclination</span><span class="v">~98° (retrograde)</span></div>
+              <div class="orbit-kv"><span class="k">SBSP rating</span><span class="v">★★★★☆</span></div>
+              <div class="orbit-body">Passes over the same point on Earth at the same local time daily. Predictable, consistent solar angle year-round. Still experiences eclipses. Requires complex beam steering because the satellite moves quickly over ground stations. Studied for SBSP but not yet operationally deployed.</div>
+            </div>
+            <div class="orbit-info-content" id="oi-cislunar">
+              <h3>Cislunar Space</h3>
+              <div class="orbit-kv"><span class="k">Location</span><span class="v">Earth–Moon region</span></div>
+              <div class="orbit-kv"><span class="k">Key points</span><span class="v">L1–L5 Lagrange</span></div>
+              <div class="orbit-kv"><span class="k">Status</span><span class="v">Research concept</span></div>
+              <div class="orbit-body">Gravitationally stable Lagrange points allow continuous solar exposure with minimal fuel use. Could serve both Earth and lunar bases simultaneously. A "Lunar Solar Belt" concept proposes collecting power on the Moon and routing it through cislunar space. Requires major breakthroughs in deep-space construction and robotics.</div>
+            </div>
+            <div class="orbit-info-content" id="oi-lunar">
+              <h3>Lunar Surface</h3>
+              <div class="orbit-kv"><span class="k">Distance</span><span class="v">~384,400 km</span></div>
+              <div class="orbit-kv"><span class="k">Sunlight cycle</span><span class="v">14 days on / 14 days off</span></div>
+              <div class="orbit-kv"><span class="k">Roscosmos target</span><span class="v">~2036</span></div>
+              <div class="orbit-body">Solid stable platform with possibility to use lunar regolith for constructing solar arrays on-site. Reduces launch mass from Earth. 14-day darkness requires enormous energy storage or global distribution networks. Russia plans a lunar power station for ~2036 to support lunar scientific missions.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6: TRANSMISSION ══ -->
+<div class="slide" id="s6">
+  <div class="slide-body" style="padding:10px">
+    <div class="s6-layout">
+      <div class="beam-anim-wrap"><canvas id="beam-canvas"></canvas></div>
+      <div class="trans-cards">
+        <div class="trans-slide-title">Transmission Methods</div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:2px">CLICK A METHOD TO VISUALIZE IT</div>
+        <div class="method-card micro active-mode" id="mc-micro" onclick="setBeamMode('micro')">
+          <h3>📡 Microwave (2.45 / 5.8 GHz)</h3>
+          <p>A phased array antenna electronically steers a focused beam to a ground rectenna, which converts microwaves back to DC at over 77% efficiency. Passes through clouds with minimal loss — works in any weather. Technology already well-developed through decades of radar research.</p>
+          <div class="pro-con">
+            <div class="pro"><span class="pro-label">Strengths</span>Works through clouds · &gt;77% efficient · Mature tech · Safe at low power</div>
+            <div class="con"><span class="con-label">Weaknesses</span>Beam spreads wide · Large ground receiver needed · Beam control critical</div>
+          </div>
+        </div>
+        <div class="method-card laser" id="mc-laser" onclick="setBeamMode('laser')">
+          <h3>🔴 Laser (LET)</h3>
+          <p>Laser Energy Transfer uses a highly focused beam aimed at photovoltaic cells made of gallium arsenide. Very precise — small receiver needed. But clouds and fog absorb it, and eye/material safety risks are significant. Currently ~30–50% end-to-end efficiency.</p>
+          <div class="pro-con">
+            <div class="pro"><span class="pro-label">Strengths</span>Narrow precise beam · Small receiver · High energy density</div>
+            <div class="con"><span class="con-label">Weaknesses</span>Clouds block it · Safety risks · Less efficient · Less mature</div>
+          </div>
+        </div>
+        <div class="formula-box">
+          <div style="font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:5px;font-family:'DM Mono',monospace">FRIIS TRANSMISSION FORMULA</div>
+          P<sub>r</sub> = P<sub>t</sub> · G<sub>t</sub> · G<sub>r</sub> · (λ/4πd)²
+          <div style="font-size:9px;color:var(--muted);margin-top:5px">Total system efficiency η = 0.83 × 0.922 ≈ <span style="color:var(--green)">76.5%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S7: CALCULATIONS ══ -->
+<div class="slide" id="s7">
+  <div class="slide-body" style="padding:10px">
+    <div class="calc-grid">
+      <div class="calc-card">
+        <div class="calc-label">Step 1</div>
+        <div class="calc-title">Wavelength</div>
+        <div class="calc-formula">λ = c / f<br>= 3×10⁸ / 3.8×10¹⁴<br>= <span style="color:var(--green)">7.89 × 10⁻⁷ m</span></div>
+        <div class="calc-result">Optical/near-infrared wavelength. Speed of light c = 3×10⁸ m/s, frequency f = 3.8×10¹⁴ Hz. Shorter wavelength = tighter beam but higher atmospheric absorption.</div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-label">Step 2</div>
+        <div class="calc-title">Antenna Gains</div>
+        <div class="calc-formula">Gₜ = (π·Dₜ/λ)²<br>= <span style="color:var(--gold)">1.44 × 10¹²</span><br>Gᵣ = <span style="color:var(--gold)">1.60 × 10¹³</span></div>
+        <div class="calc-result">Transmitter diameter Dₜ = 0.3 m, Receiver Dᵣ = 1.0 m. Larger antennas = higher gain. The enormous gain values partially compensate for extreme transmission distances.</div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-label">Steps 3–4</div>
+        <div class="calc-title">Ideal Received Power</div>
+        <div class="calc-formula">Pᵣ = Pₜ · Gₜ · Gᵣ · (λ/4πd)²<br>= <span style="color:var(--cyan)">2.29 × 10⁻¹³ W</span></div>
+        <div class="calc-result">Distance d = 2.5×10¹¹ m (Sun-Earth). Transmitter power Pₜ = 1.0 mW. Free-space propagation factor = 9.94×10⁻³⁹. This is the <em>ideal</em> value before losses.</div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-label">Steps 5–7</div>
+        <div class="calc-title">Beam Divergence &amp; Spot</div>
+        <div class="calc-formula">θ = 1.22·λ/D = 3.21×10⁻⁶ rad<br>Spot = θ·d = <span style="color:var(--red)">8.03 × 10⁵ m</span></div>
+        <div class="calc-result">The beam spreads to ~803 km wide at Earth. Receiver captures fraction F = (1.0 / 8.03×10⁵)² = 1.55×10⁻¹². This massive spread is why final received power is tiny — fundamental physics of beam propagation over astronomical distances.</div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-label">Step 8–9</div>
+        <div class="calc-title">Losses &amp; Atmosphere</div>
+        <div class="calc-formula">Lₜ = 0.95 × 0.98 × 0.99 = 0.922<br>Atm: A×S = 0.89×0.93 = <span style="color:var(--gold)">0.83</span></div>
+        <div class="calc-result">Diffraction loss: 5%. Scattering: 2%. Absorption: 1%. Total loss factor: 92.2%. Atmospheric: 89% survives absorption, 93% survives scattering. Combined atmospheric transmission = 83%.</div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-label">Final Result</div>
+        <div class="calc-title">Total Efficiency &amp; Power</div>
+        <div class="calc-formula">η = 0.83 × 0.922 = <span style="color:var(--green)">76.5%</span><br>Pᵣ = 2.29×10⁻¹³ × 0.765<br>≈ <span style="color:var(--red)">1.75 × 10⁻¹³ W</span></div>
+        <div class="calc-result">Final power ≈ <span class="calc-hl">175 femtowatts</span>. The huge beam spread makes received power minuscule. For practical SBSP at 2.45 GHz with GEO geometry and km-scale antennas, efficiency is viable — this calculation uses laser parameters at Sun distance to illustrate losses.</div>
+      </div>
+      <div class="calc-banner">
+        <div class="calc-banner-icon">🔭</div>
+        <div class="calc-banner-txt">
+          <strong>Key Insight from Calculations</strong>
+          The physics is valid — at 2.45 GHz microwave frequency with kilometer-scale GEO antennas, efficiency reaches ~76.5%. The challenge is purely engineering: enormous structures, precise beam control, and massive ground rectennas. The science works; the cost and scale are the barrier. [Sources: Friis 1946; Mankins 2014; NASA SPS 1979]
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S8: ADVANTAGES ══ -->
+<div class="slide" id="s8">
+  <div class="slide-body" style="padding:10px">
+    <div class="adv-wrap">
+      <div style="text-align:center;margin-bottom:10px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(16px,2.5vw,26px);color:var(--cyan);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,245,255,0.3)">Advantages of SBSP</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px">FROM THE RESEARCH · CHAPTER 1.6</div>
+      </div>
+      <div class="adv-grid">
+        <div class="adv-card">
+          <div class="adv-icon">🌞</div>
+          <div class="adv-title">Above the Atmosphere</div>
+          <div class="adv-body">Solar panels capture sunlight without clouds, dust, or atmospheric interference. Full 1,361 W/m² continuously — 30–40% more than ground level. No weather, no night, no seasonal variation.</div>
+          <div class="adv-src">[24] Bassey et al., 2024</div>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">♻️</div>
+          <div class="adv-title">Zero Emissions</div>
+          <div class="adv-body">No combustion, no greenhouse gases, no toxic pollutants. No drilling or mining. Natural ecosystems and agricultural land remain untouched while benefiting from beamed-down power.</div>
+          <div class="adv-src">[24, 38] Bassey et al.; Caton, 2021</div>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">⚡</div>
+          <div class="adv-title">24/7 Continuous Power</div>
+          <div class="adv-body">SBSP never sleeps. GEO stations remain in sunlight &gt;99% of the year. Hospitals, schools, and industries gain access to uninterrupted clean electricity — especially vital in regions prone to outages.</div>
+          <div class="adv-src">[24, 50] Bassey; Peters & Fthenakis</div>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">💫</div>
+          <div class="adv-title">High Energy Density</div>
+          <div class="adv-body">In space the Sun's rays are stronger and more direct. Relatively small orbital arrays produce enormous power. Instead of endless land for solar farms, a compact station in orbit could generate equivalent or greater energy.</div>
+          <div class="adv-src">[24, 50] Bassey; Peters & Fthenakis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S9: LIMITATIONS ══ -->
+<div class="slide" id="s9" style="background:radial-gradient(ellipse at 50% 0%,rgba(255,58,92,0.05),transparent 50%)">
+  <div class="slide-body" style="padding:10px">
+    <div class="lim-wrap">
+      <div style="text-align:center;margin-bottom:10px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(16px,2.5vw,26px);color:#ff8a8a;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 30px rgba(255,58,92,0.3)">Limitations &amp; Challenges</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,100,100,0.45);letter-spacing:2px;margin-top:4px">FROM THE RESEARCH · CHAPTER 1.7</div>
+      </div>
+      <div class="lim-grid">
+        <div class="lim-card">
+          <div class="lim-icon">🛠️</div>
+          <div class="lim-title">Technical Complexity</div>
+          <div class="lim-body">Huge structures launched piece by piece and assembled in orbit. Radiation from cosmic rays gradually degrades solar panels. Temperature swings from +100°C to −150°C cause materials to crack at connections. Every stage pushes technology to its limits.</div>
+          <div class="lim-src">[24, 31, 33] Bassey; Dakora; Peters</div>
+        </div>
+        <div class="lim-card">
+          <div class="lim-icon">💰</div>
+          <div class="lim-title">Enormous Cost</div>
+          <div class="lim-body">Launching rockets, building satellites, setting up km²-scale ground receivers — costs reach billions. SpaceX Falcon 9 costs tens of millions per launch; hundreds of launches needed. By contrast, ground solar farms are far cheaper to build and maintain.</div>
+          <div class="lim-src">[24, 33, 38, 50] Multiple sources</div>
+        </div>
+        <div class="lim-card">
+          <div class="lim-icon">⚖️</div>
+          <div class="lim-title">International Legal Issues</div>
+          <div class="lim-body">Space belongs to nobody. Questions arise about orbital rights, ownership, beam paths crossing borders, liability for accidents, and coordination between nations. Without international agreements, disagreements over safety and responsibility are very likely.</div>
+          <div class="lim-src">[33, 38] Peters; Caton</div>
+        </div>
+        <div class="lim-card">
+          <div class="lim-icon">🪨</div>
+          <div class="lim-title">Space Debris Risk</div>
+          <div class="lim-body">Micrometeoroids travel at orbital velocity — a grain of sand can punch holes in solar panels. Earth's orbit is already crowded. Building large solar stations increases collision risk. One crash creates thousands of new debris fragments, making space even more dangerous.</div>
+          <div class="lim-src">[25, 31, 39] Adushkin et al.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S10: INTERNATIONAL ══ -->
+<div class="slide" id="s10">
+  <div class="slide-body" style="padding:10px">
+    <div style="width:94%;max-width:1300px;margin:0 auto;height:100%;display:flex;flex-direction:column">
+      <div style="text-align:center;padding:8px 0 10px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(18px,2.5vw,28px);color:var(--cyan);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,245,255,0.3)">International SBSP Programs</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px">MODERN DEVELOPMENTS · CHAPTER 1.8</div>
+      </div>
+      <div class="intl-grid" style="flex:1;height:auto">
+        <div class="country-card">
+          <div class="country-flag">🇯🇵</div>
+          <div class="country-name">Japan</div>
+          <div class="country-proj">OHISAMA Project</div>
+          <div class="country-body">~180 kg demonstration satellite. First-ever attempt to transmit microwave energy from orbit. Years of ground testing proved safe beam control. Long-term: 1 GW system by 2040s. First demo of wireless energy sent from orbit to Earth.</div>
+          <span class="status-chip active">Active Mission</span>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇨🇳</div>
+          <div class="country-name">China</div>
+          <div class="country-proj">CAST Stepwise Program</div>
+          <div class="country-body">Step-by-step: small test satellites → 2030s multi-kW platforms → 2040–50s kilometre-wide arrays delivering gigawatts. Tests modular solar arrays, robotic assembly, and long-distance beam stability. Most ambitious global SBSP roadmap.</div>
+          <span class="status-chip active">Multi-Phase Active</span>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇺🇸</div>
+          <div class="country-name">United States</div>
+          <div class="country-proj">SSPD-1 · SSPIDR</div>
+          <div class="country-body">Caltech's SSPD-1 (2023) tested flexible solar panels and WPT in orbit — the first demo. Military's SSPIDR develops high-efficiency microwave transmitters for remote bases. Focus on modularity and reusable launch vehicles.</div>
+          <span class="status-chip active">Research + Demo</span>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇪🇺</div>
+          <div class="country-name">Europe / ESA</div>
+          <div class="country-proj">SOLARIS Programme</div>
+          <div class="country-body">ESA's SOLARIS evaluates SBSP for European energy goals. UK funds lightweight arrays; Germany &amp; France contribute materials, robotics, and orbital assembly research. Growing investment as region seeks clean, reliable energy alternatives.</div>
+          <span class="status-chip planning">Research Phase</span>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇷🇺</div>
+          <div class="country-name">Russia</div>
+          <div class="country-proj">Lunar Power Station</div>
+          <div class="country-body">Roscosmos plans a lunar-based power station (target: ~2036) to support lunar scientific and exploration missions. Also explores orbital solar arrays with microwave transmission to Earth. Many concepts remain theoretical.</div>
+          <span class="status-chip concept">Planning Stage</span>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🌐</div>
+          <div class="country-name">Private Sector</div>
+          <div class="country-proj">Key Enablers</div>
+          <div class="country-body">SpaceX Starship targets dramatic cost reduction — a major SBSP enabler. Blue Origin adds capacity. Startups develop thin-film solar panels, autonomous assembly robots, and modular satellite elements that form the building blocks of future SBSP platforms.</div>
+          <span class="status-chip active">Key Enablers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S11: MICROWAVE SAFETY ══ -->
+<div class="slide" id="s11">
+  <div class="slide-body" style="padding:10px">
+    <div class="safe-layout">
+      <div class="safe-left">
+        <div class="safe-title">Microwave Safety Assessment</div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:4px">CHAPTER 2.3 · BIOLOGICAL EFFECTS &amp; RISKS</div>
+        <div class="safe-card">
+          <h4>🌡️ Thermal Effects</h4>
+          <p>Microwaves cause water molecules in tissues to vibrate, producing heat. High-moisture tissues — blood, muscles, skin, eye lens — are most vulnerable. Scientists measure absorbed energy using SAR (Specific Absorption Rate).</p>
+          <table class="sar-table">
+            <tr><th>Region</th><th>SAR Limit</th><th>Tissue</th></tr>
+            <tr><td>Europe</td><td>2 W/kg</td><td>10g of tissue</td></tr>
+            <tr><td>United States (FCC)</td><td>1.6 W/kg</td><td>1g of tissue</td></tr>
+            <tr><td>Russia</td><td>2 W/kg</td><td>10g head/torso</td></tr>
+          </table>
+        </div>
+        <div class="safe-card">
+          <h4>⚗️ Non-Thermal Effects</h4>
+          <p>Some studies report altered cell activity — changes in ion channels, calcium movement, or free-radical production. Possible DNA changes or protein alterations have been reported, but results are not consistent. Because of this uncertainty, international safety rules still focus mainly on thermal effects. Non-thermal effects are not yet included in official limits. [56, 57, 58]</p>
+        </div>
+      </div>
+      <div class="safe-right">
+        <canvas id="sar-canvas" height="200"></canvas>
+        <div class="risk-row">
+          <div class="risk-icon">🦅</div>
+          <div class="risk-txt"><strong>Wildlife Impact</strong>Migratory birds could experience heating stress. Bees and butterflies may lose directional sense, reducing pollination. Marine mammals like dolphins rely on echolocation — interference could affect navigation and survival. [30, 38, 51]</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-icon">👤</div>
+          <div class="risk-txt"><strong>Human Exposure Risk</strong>Beam misalignment could expose people near receiving stations to elevated radiation. Automatic shutoff systems, restricted zones, and constant monitoring are mandatory. Beyond boundary zones, levels drop to similar levels as everyday Wi-Fi or microwave ovens. [31, 34, 52]</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-icon">✅</div>
+          <div class="risk-txt"><strong>Conclusion</strong>When proper beam-control systems are used, SBSP can operate safely within international limits. Long-term exposure effects remain uncertain, so continuous monitoring is essential. [33, 52, 53]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S12: ECONOMIC ══ -->
+<div class="slide" id="s12">
+  <div class="slide-body" style="padding:10px">
+    <div class="eco-layout">
+      <div class="eco-title-row">
+        <div>
+          <div class="eco-slide-title">Economic Assessment</div>
+          <div class="eco-sub">CHAPTER 2.4 · COSTS &amp; VIABILITY</div>
+        </div>
+      </div>
+      <div class="eco-col">
+        <div class="eco-item launch">
+          <h4>🚀 Launch Costs</h4>
+          <p>The most overwhelming expense. Every kilogram costs thousands of dollars to orbit. SpaceX Falcon 9 — one of the cheapest rockets — costs <span class="eco-stat">tens of millions per launch</span>. A single SBSP station needs <span class="eco-stat">hundreds of tons</span> of equipment = hundreds of launches. Total: <span class="eco-stat">billions of dollars</span> in launch costs alone.</p>
+        </div>
+        <div class="eco-item assembly">
+          <h4>🔧 Assembly Costs</h4>
+          <p>No cranes or trucks in space. Assembly relies on advanced robotics or astronauts in dangerous conditions. The ISS cost over <span class="eco-stat">&gt;$100 billion</span> to assemble — SBSP stations would be even larger. Every connection must be flawless; even a small error could cause total failure.</p>
+        </div>
+      </div>
+      <div class="eco-col">
+        <div class="eco-item ops">
+          <h4>⚙️ Operational Expenses</h4>
+          <p>Continuous investment required even after construction. Radiation and micrometeoroids degrade solar panels — replacement requires new launches. Large ground rectennas covering km² must be built and maintained. Engineer teams needed for constant supervision. Financial demands never truly stop. [33, 60]</p>
+        </div>
+        <div class="eco-item compare">
+          <h4>⚖️ Comparison: SBSP vs Ground Solar</h4>
+          <p>Ground solar can be mass-produced cheaply, installed quickly, maintained easily — no rockets needed. However, SBSP provides <span class="eco-stat">24/7 continuous power</span>, independent of weather. Ground solar is limited by daylight and climate. The key question: does the advantage of uninterrupted power justify the enormous cost difference? Unless launch costs drop dramatically, SBSP remains far more expensive than ground solar. [24, 50]</p>
+        </div>
+      </div>
+      <canvas id="eco-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S13: CONCLUSION ══ -->
+<div class="slide" id="s13" style="background:radial-gradient(ellipse at 50% 50%,rgba(0,245,255,0.04),transparent 60%)">
+  <div class="slide-body" style="padding:10px">
+    <div class="concl-layout">
+      <div class="concl-left">
+        <div class="concl-title">SBSP:<br><span>Bold Vision,</span><br>Real Future</div>
+        <div class="concl-points">
+          <div class="concl-point"><strong>✅ Scientifically Proven</strong><p>Transmission physics valid. Efficiency ~76.5% achievable. Microwave losses manageable. The science works.</p></div>
+          <div class="concl-point"><strong>🚀 Advancing Fast</strong><p>Reusable rockets, modular satellites, AI beam-control, and advanced materials rapidly close the gap.</p></div>
+          <div class="concl-point"><strong>🌍 Global Momentum</strong><p>Japan, China, USA, ESA, Russia — all investing. SBSP has moved from theory to prototype worldwide.</p></div>
+          <div class="concl-point"><strong>⚠️ Barriers Remain</strong><p>Extreme costs, orbital assembly complexity, legal frameworks, and safety data still stand in the way.</p></div>
+        </div>
+        <div class="concl-final">SBSP is no longer science fiction. It is a <em>serious engineering field</em> with growing investment and real prototypes. The hypothesis stands confirmed: as space technologies advance, SBSP becomes an increasingly <em>realistic, clean, and continuous energy source</em> for humanity's future.</div>
+      </div>
+      <div class="concl-right"><canvas id="concl-canvas"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S14: REFERENCES ══ -->
+<div class="slide" id="s14">
+  <div class="slide-body" style="padding:10px">
+    <div class="refs-layout">
+      <div class="refs-title">📚 References</div>
+      <div class="ref-item"><div class="ref-num">01</div><div class="ref-body"><div class="ref-tag">Founding Paper</div><div class="ref-title">Tesla, N. — "The Transmission of Electrical Energy Without Wires" (1905)</div><div class="ref-meta">Conceptual foundation of wireless power; Wardenclyffe Tower experiments.</div></div></div>
+      <div class="ref-item"><div class="ref-num">02</div><div class="ref-body"><div class="ref-tag">Physics Constant</div><div class="ref-title">Speed of Light — hypertextbook.com/facts/2002/JohnnyAlicea2</div><div class="ref-meta">c = 3 × 10⁸ m/s. Used in all transmission channel calculations.</div></div></div>
+      <div class="ref-item"><div class="ref-num">03</div><div class="ref-body"><div class="ref-tag">Science Fiction</div><div class="ref-title">Asimov, I. — "The Last Question" (1956)</div><div class="ref-meta">Described an orbital solar station decades before engineering proposals. Inspired researchers.</div></div></div>
+      <div class="ref-item"><div class="ref-num">04</div><div class="ref-body"><div class="ref-tag">Founding Paper</div><div class="ref-title">Glaser, P.E. — "Power from the Sun: Its Future" — Science, 162(3856), 1968</div><div class="ref-meta">First engineering proposal combining orbital solar panels and microwave transmission. Founding document of SBSP.</div></div></div>
+      <div class="ref-item"><div class="ref-num">05</div><div class="ref-body"><div class="ref-tag">Space History</div><div class="ref-title">Perlin, J. — "From Space to Earth: The Story of Solar Electricity" (1999)</div><div class="ref-meta">History of solar power in space; Vanguard 1 (1958) first solar-powered spacecraft.</div></div></div>
+      <div class="ref-item"><div class="ref-num">06</div><div class="ref-body"><div class="ref-tag">Space History</div><div class="ref-title">Datta, A. — "A Brief History of Weather Satellites" — geospatialworld.net</div><div class="ref-meta">1960s–70s solar-powered satellites (Telstar, Nimbus) demonstrating effectiveness of orbital solar.</div></div></div>
+      <div class="ref-item"><div class="ref-num">07</div><div class="ref-body"><div class="ref-tag">Government Report</div><div class="ref-title">Mankins, J.C. — "A Fresh Look at Space Solar Power" — NASA (1995)</div><div class="ref-meta">Updated feasibility study showing renewed interest as technology improved.</div></div></div>
+      <div class="ref-item"><div class="ref-num">08</div><div class="ref-body"><div class="ref-tag">Physics Formula</div><div class="ref-title">Friis, H.T. — "A Note on a Simple Transmission Formula" — Proceedings of the IRE, 34(5), 1946</div><div class="ref-meta">Fundamental antenna transmission equation used in all SBSP power-link calculations.</div></div></div>
+      <div class="ref-item"><div class="ref-num">13</div><div class="ref-body"><div class="ref-tag">Government Report</div><div class="ref-title">NASA/DoE — Satellite Power System Concept Development (1979)</div><div class="ref-meta">First large-scale US government SBSP feasibility study. Confirmed microwave physics; identified tech limitations.</div></div></div>
+      <div class="ref-item"><div class="ref-num">17</div><div class="ref-body"><div class="ref-tag">Technical Book</div><div class="ref-title">Mankins, J.C. — "The Case for Space Solar Power" (2014)</div><div class="ref-meta">Chapter 4: Microwave Power Transmission; Chapter 5: System Efficiency Chain. Used in efficiency calculations.</div></div></div>
+      <div class="ref-item"><div class="ref-num">18</div><div class="ref-body"><div class="ref-tag">National Program</div><div class="ref-title">Asahi Shimbun — "Japan aims for world first in space-based solar power" (2026)</div><div class="ref-meta">JAXA / OHISAMA Project: Japan's orbital microwave WPT demonstration mission.</div></div></div>
+      <div class="ref-item"><div class="ref-num">19</div><div class="ref-body"><div class="ref-tag">National Program</div><div class="ref-title">Jones, A. — "China aims for SBSP test in LEO in 2028, GEO in 2030" — SpaceNews</div><div class="ref-meta">CAST Stepwise SBSP Program — most ambitious multi-decade global SBSP roadmap.</div></div></div>
+      <div class="ref-item"><div class="ref-num">20</div><div class="ref-body"><div class="ref-tag">Mission Results</div><div class="ref-title">Caltech — SSPD-1 Mission Results (2023) — caltech.edu</div><div class="ref-meta">First orbital wireless power transmission demonstration. Tested flexible solar panels and WPT hardware.</div></div></div>
+      <div class="ref-item"><div class="ref-num">21</div><div class="ref-body"><div class="ref-tag">Agency Program</div><div class="ref-title">ESA — "ESA accelerates the race towards clean energy from space" — esa.int</div><div class="ref-meta">ESA SOLARIS Programme. Europe's strategic SBSP research initiative for long-term energy goals.</div></div></div>
+      <div class="ref-item"><div class="ref-num">22</div><div class="ref-body"><div class="ref-tag">National Program</div><div class="ref-title">Russia.ru — "Russia to build its own power station on the Moon by 2036" — russia.ru</div><div class="ref-meta">Roscosmos lunar power station plan. Target ~2036 to support scientific lunar missions.</div></div></div>
+      <div class="ref-item"><div class="ref-num">23</div><div class="ref-body"><div class="ref-tag">Core Research</div><div class="ref-title">Bassey, K.E., Rajput, S.A., Oladepo, O.O. — "Space-based solar power: Unlocking continuous, renewable energy through wireless transmission from space" — World Journal of Advanced Research and Reviews, 2024</div><div class="ref-meta">Primary source for system components, advantages, and technical overview of SBSP. University of Hull; Illinois State; Babson College.</div></div></div>
+      <div class="ref-item"><div class="ref-num">52–58</div><div class="ref-body"><div class="ref-tag">Health &amp; Safety</div><div class="ref-title">ICNIRP Guidelines; Lin, J.C.; Bolon, S.M.; Hinrikus et al. — Microwave Radiation Safety Standards</div><div class="ref-meta">International Commission on Non-Ionizing Radiation Protection. SAR limits, thermal and non-thermal effects. Health Physics, 2020.</div></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<div id="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-content" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="prog"></div>
+<div id="sc">1 / 14</div>
+
+<script>
+// ══ STARFIELD ══
+const sfc=document.getElementById('starfield');
+const sfx=sfc.getContext('2d');let stars=[];
+function mkStars(){sfc.width=innerWidth;sfc.height=innerHeight;stars=[];for(let i=0;i<350;i++)stars.push({x:Math.random()*sfc.width,y:Math.random()*sfc.height,r:Math.random()*1.4+0.2,a:Math.random(),da:(Math.random()*0.006+0.002)*(Math.random()<0.5?1:-1)})}
+function drStars(){sfx.clearRect(0,0,sfc.width,sfc.height);stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;sfx.beginPath();sfx.arc(s.x,s.y,s.r,0,Math.PI*2);sfx.fillStyle=`rgba(190,220,255,${Math.max(0,s.a)})`;sfx.fill()});requestAnimationFrame(drStars)}
+mkStars();drStars();window.addEventListener('resize',mkStars);
+
+// ══ SLIDES ══
+const SLIDES=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12','s13','s14'];
+const SLIDE_NAMES=['Title','Overview','History','Components','Orbits','Transmission','Calculations','Advantages','Limitations','Int\'l Programs','Microwave Safety','Economics','Conclusion','References'];
+let cur=0;
+
+// Build TOC
+const tocEl=document.getElementById('toc');
+SLIDES.forEach((_,i)=>{
+  const btn=document.createElement('button');btn.className='toc-btn'+(i===0?' on':'');
+  btn.textContent=SLIDE_NAMES[i];btn.onclick=()=>goTo(i);btn.id='tb'+i;tocEl.appendChild(btn);
+  if(i<SLIDES.length-1){const sep=document.createElement('span');sep.className='toc-sep';sep.textContent='·';tocEl.appendChild(sep)}
+});
+
+// Calc nav top height
+function getNavH(){return document.getElementById('nav').offsetHeight}
+function setSlidesPos(){const h=getNavH();const el=document.getElementById('slides');el.style.top=h+'px'}
+setSlidesPos();window.addEventListener('resize',setSlidesPos);
+
+function goTo(n){
+  if(n<0||n>=SLIDES.length)return;
+  document.getElementById(SLIDES[cur]).classList.remove('on');
+  document.getElementById('tb'+cur).classList.remove('on');
+  cur=n;
+  document.getElementById(SLIDES[cur]).classList.add('on');
+  document.getElementById('tb'+cur).classList.add('on');
+  document.getElementById('tb'+cur).scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  document.getElementById('prog').style.width=((cur+1)/SLIDES.length*100)+'%';
+  document.getElementById('sc').textContent=(cur+1)+' / '+SLIDES.length;
+  if(cur===3)initModel();
+  if(cur===4)initOrbit();
+  if(cur===5)initBeam();
+  if(cur===10)initSar();
+  if(cur===11)initEco();
+  if(cur===12)initConcl();
+}
+document.getElementById('prev').onclick=()=>goTo(cur-1);
+document.getElementById('next').onclick=()=>goTo(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')goTo(cur+1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')goTo(cur-1)});
+let tx0=0;
+document.addEventListener('touchstart',e=>tx0=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)goTo(dx<0?cur+1:cur-1)});
+document.getElementById('prog').style.width=(1/SLIDES.length*100)+'%';
+
+// FULLSCREEN
+const fsBtn=document.getElementById('fs-btn');
+fsBtn.onclick=()=>{
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});fsBtn.textContent='✕ Exit'}
+  else{document.exitFullscreen();fsBtn.textContent='⛶ Fullscreen'}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsBtn.textContent='⛶ Fullscreen'});
+
+// ══ HERO CANVAS ══
+(function hero(){
+  const hc=document.getElementById('hero-canvas');
+  function rsz(){hc.width=innerWidth;hc.height=innerHeight}rsz();window.addEventListener('resize',rsz);
+  const ctx=hc.getContext('2d');let t=0;
+  function fr(){
+    ctx.clearRect(0,0,hc.width,hc.height);const W=hc.width,H=hc.height,cx=W*.5,cy=H*.42;
+    const nb=ctx.createRadialGradient(cx,cy,0,cx,cy,H*.7);nb.addColorStop(0,'rgba(0,15,60,0.25)');nb.addColorStop(1,'transparent');ctx.fillStyle=nb;ctx.fillRect(0,0,W,H);
+    const er=Math.min(W,H)*.18;
+    const eg=ctx.createRadialGradient(cx-er*.25,cy-er*.25,0,cx,cy,er);eg.addColorStop(0,'#3399cc');eg.addColorStop(.5,'#1155aa');eg.addColorStop(.85,'#0a2d60');eg.addColorStop(1,'#051020');
+    ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.fillStyle=eg;ctx.shadowBlur=40;ctx.shadowColor='rgba(30,100,200,0.4)';ctx.fill();ctx.shadowBlur=0;
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.clip();ctx.fillStyle='rgba(20,90,30,0.55)';
+    [{x:-.28,y:-.12,rx:.24,ry:.36},{x:.1,y:-.04,rx:.28,ry:.28},{x:-.38,y:.18,rx:.2,ry:.25}].forEach(c=>{ctx.beginPath();ctx.ellipse(cx+c.x*er,cy+c.y*er,c.rx*er,c.ry*er,.2,0,Math.PI*2);ctx.fill()});ctx.restore();
+    const atm=ctx.createRadialGradient(cx,cy,er,cx,cy,er*1.12);atm.addColorStop(0,'rgba(60,160,255,0.2)');atm.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(cx,cy,er*1.12,0,Math.PI*2);ctx.fillStyle=atm;ctx.fill();
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(cx,cy,(er*1.5+i*er*.35)*Math.min(1,W/900),(er*1.5+i*er*.35)*Math.min(1,W/900)*.3,i*.08,0,Math.PI*2);ctx.strokeStyle=`rgba(0,245,255,${.06+i*.02+.015*Math.sin(t*.005+i)})`;ctx.lineWidth=1;ctx.setLineDash([5,15]);ctx.stroke();ctx.setLineDash([])}
+    for(let s=0;s<3;s++){const sa=t*.006*(1+s*.4)+s*Math.PI*2/3;const r=er*1.6+s*er*.4;const sx=cx+Math.cos(sa)*r,sy=cy+Math.sin(sa)*r*.3;ctx.save();ctx.translate(sx,sy);ctx.rotate(sa);ctx.fillStyle='#aac';ctx.fillRect(-4,-2,8,4);ctx.fillStyle='rgba(0,80,200,0.9)';ctx.fillRect(-14,-1.5,8,3);ctx.fillRect(5,-1.5,8,3);ctx.restore();
+      if(s===0){const bg=ctx.createLinearGradient(sx,sy,cx,cy+er*.3);bg.addColorStop(0,'rgba(0,245,255,0.5)');bg.addColorStop(1,'rgba(0,245,255,0)');ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(cx,cy+er*.3);ctx.strokeStyle=bg;ctx.lineWidth=1.5;ctx.stroke();
+        for(let p=0;p<6;p++){const prog=((t*.008+p/6)%1);const px=sx+(cx-sx)*prog,py=sy+(cy+er*.3-sy)*prog;ctx.beginPath();ctx.arc(px,py,2.5,0,Math.PI*2);ctx.fillStyle=`rgba(0,245,255,${.9-prog*.85})`;ctx.shadowBlur=8;ctx.shadowColor='rgba(0,245,255,0.8)';ctx.fill();ctx.shadowBlur=0}}}
+    t++;requestAnimationFrame(fr);
+  }fr();
+})();
+
+// ══ 3D MODEL ══
+const COMPS_DATA=[
+  {name:'Solar Arrays',desc:'Massive photovoltaic panels unfold in orbit using scissor-like mechanisms. Receive full-intensity sunlight at 1,361 W/m² continuously. Advanced materials keep them lightweight and radiation-resistant.',col:[0,180,255],id:'arrays'},
+  {name:'Phased Array Antenna',desc:'Thousands of small antenna elements work together to form a narrow, focused beam. Electronically steered without moving parts — phase shifts direct the beam precisely. Crucial for safe power delivery.',col:[255,200,0],id:'phased'},
+  {name:'Microwave Beam',desc:'2.45–5.8 GHz microwave beam travels from orbit to Earth. Passes through clouds with <2% loss. The Friis formula governs efficiency. Total system efficiency: ~76.5%.',col:[255,130,0],id:'beam'},
+  {name:'Ground Rectenna',desc:'Rectifying antenna converts microwave energy back to DC electricity at efficiency exceeding 77%. Covers several km² to capture the beam. DC is then converted to AC for grid integration.',col:[0,255,157],id:'rectenna'},
+  {name:'Attitude Control',desc:'Gyroscopes, Earth sensors, and sun-tracking algorithms keep solar arrays facing the Sun and beam aimed at Earth with sub-arcsecond accuracy. Essential for safe, precise power delivery.',col:[180,0,255],id:'att'},
+];
+let modelInited=false,rotX=-.35,rotY=.4,zoom=1,drag=false,lmx=0,lmy=0,selPart=-1,mT=0;
+function initModel(){
+  if(modelInited)return;modelInited=true;
+  const panel=document.getElementById('comp-panel');
+  COMPS_DATA.forEach((c,i)=>{
+    const el=document.createElement('div');el.className='comp-item';el.id='ci'+i;
+    el.innerHTML=`<div class="ci-h"><div class="ci-num">0${i+1}</div><div class="ci-name">${c.name}</div></div><div class="ci-desc">${c.desc}</div>`;
+    el.onclick=()=>{selPart=(selPart===i)?-1:i;document.querySelectorAll('.comp-item').forEach((e,j)=>e.classList.toggle('sel',j===selPart))};
+    panel.appendChild(el);
+  });
+  const mc=document.getElementById('model-canvas');
+  function rsz(){mc.width=mc.offsetWidth;mc.height=mc.offsetHeight}rsz();window.addEventListener('resize',rsz);
+  mc.addEventListener('mousedown',e=>{drag=true;lmx=e.clientX;lmy=e.clientY;e.preventDefault()});
+  window.addEventListener('mouseup',()=>drag=false);
+  window.addEventListener('mousemove',e=>{if(!drag)return;rotY+=(e.clientX-lmx)*.009;rotX+=(e.clientY-lmy)*.009;rotX=Math.max(-1.3,Math.min(1.3,rotX));lmx=e.clientX;lmy=e.clientY});
+  mc.addEventListener('wheel',e=>{zoom*=e.deltaY>0?.9:1.12;zoom=Math.max(.3,Math.min(3,zoom));e.preventDefault()},{passive:false});
+  drModel();
+}
+function proj(x,y,z,cx,cy,sc){
+  const ca=Math.cos(rotX),sa=Math.sin(rotX),cb=Math.cos(rotY),sb=Math.sin(rotY);
+  const x1=x*cb+z*sb,z1=-x*sb+z*cb;
+  const y2=y*ca-z1*sa,z2=y*sa+z1*ca;
+  const f=900/(900+z2*sc);
+  return{px:cx+x1*sc*f,py:cy+y2*sc*f,z:z2};
+}
+function ha(r,g,b,a){return`rgba(${r},${g},${b},${a})`}
+function drModel(){
+  if(cur!==3){return}
+  const mc=document.getElementById('model-canvas');if(!mc)return;
+  mc.width=mc.offsetWidth;mc.height=mc.offsetHeight;
+  const ctx=mc.getContext('2d');const W=mc.width,H=mc.height;
+  // Keep model centered slightly above midpoint
+  const cx=W/2,cy=H*0.42;
+  ctx.clearRect(0,0,W,H);mT+=.008;
+  const sc=zoom*Math.min(W,H)*.30;
+  const gc=(id,r,g,b,a=1)=>{if(selPart<0)return ha(r,g,b,a);if(COMPS_DATA[selPart].id===id){const[hr,hg,hb]=COMPS_DATA[selPart].col;return ha(hr,hg,hb,a)}return ha(r,g,b,a*.15)};
+  const glow=(id,amt=20)=>selPart>=0&&COMPS_DATA[selPart].id===id?amt:0;
+  function face(pts,fill,stroke,gl=0){ctx.beginPath();ctx.moveTo(pts[0].px,pts[0].py);pts.forEach(p=>ctx.lineTo(p.px,p.py));ctx.closePath();if(gl>0){ctx.shadowBlur=gl;ctx.shadowColor=stroke}ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke();ctx.shadowBlur=0}
+  // Auto-rotate slowly
+  rotY+=0.003;
+  // Earth below
+  {const ep=proj(0,1.6,0,cx,cy,sc),es=proj(.28,1.6,0,cx,cy,sc),er=Math.abs(es.px-ep.px);
+  const eg=ctx.createRadialGradient(ep.px-er*.2,ep.py-er*.2,0,ep.px,ep.py,er);
+  eg.addColorStop(0,'#3399cc');eg.addColorStop(.5,'#1155aa');eg.addColorStop(1,'#051020');
+  ctx.beginPath();ctx.arc(ep.px,ep.py,er,0,Math.PI*2);ctx.fillStyle=eg;ctx.shadowBlur=18;ctx.shadowColor='rgba(30,100,200,0.5)';ctx.fill();ctx.shadowBlur=0;
+  ctx.save();ctx.beginPath();ctx.arc(ep.px,ep.py,er,0,Math.PI*2);ctx.clip();ctx.fillStyle='rgba(20,90,30,0.6)';
+  [{x:-.3,y:-.1,rx:.26,ry:.35},{x:.12,y:-.04,rx:.3,ry:.28}].forEach(c=>{ctx.beginPath();ctx.ellipse(ep.px+c.x*er,ep.py+c.y*er,c.rx*er,c.ry*er,.2,0,Math.PI*2);ctx.fill()});ctx.restore()}
+  // Station body
+  {const id='grid';const bw=.08,bh=.14,bd=.08;
+  const v=[[bw,bh,bd],[bw,bh,bd],[bw,bh,bd],[bw,bh,bd],[bw,bh,bd],[bw,bh,bd],[bw,bh,bd],[bw,bh,bd]].map(([x,y,z])=>proj(x,y,z,cx,cy,sc));
+  [[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[0,1,5,4],[3,2,6,7]].forEach(f=>face(f.map(i=>v[i]),ha(15,50,110,.7),ha(0,180,255,.7)))}
+  // Solar wings
+  {const id='arrays';for(let arm=0;arm<4;arm++){
+    const aA=mT*.5+arm*(Math.PI/2),Lr=.55;
+    const ax=Math.cos(aA)*Lr,az=Math.sin(aA)*Lr;
+    const s0=proj(0,0,0,cx,cy,sc),sE=proj(ax,0,az,cx,cy,sc);
+    ctx.beginPath();ctx.moveTo(s0.px,s0.py);ctx.lineTo(sE.px,sE.py);ctx.strokeStyle=gc(id,50,90,150,.7);ctx.lineWidth=3;ctx.stroke();
+    const px=-Math.sin(aA)*.12,pz=Math.cos(aA)*.12;
+    for(let c=0;c<4;c++){
+      const frac=(c+.8)/5,cx2=ax*frac,cz=az*frac,br=.5+.3*Math.sin(mT*1.8+arm+c);
+      const p1=proj(cx2-px,0,-pz+cz,cx,cy,sc),p2=proj(cx2+px,0,pz+cz,cx,cy,sc),p3=proj(cx2+px,.06,pz+cz,cx,cy,sc),p4=proj(cx2-px,.06,-pz+cz,cx,cy,sc);
+      face([p1,p2,p3,p4],gc(id,~~(12+br*22),~~(50+br*70),~~(148+br*60),.9),gc(id,0,180,255,.55),glow(id));
+    }
+  }}
+  // Phased array disc
+  {const id='phased';const dp=proj(0,.2,0,cx,cy,sc),dE=proj(.12,.2,0,cx,cy,sc),dr=Math.abs(dE.px-dp.px),gl=glow(id);
+  if(gl>0){ctx.shadowBlur=gl;ctx.shadowColor=gc(id,255,200,0,1)}
+  ctx.beginPath();ctx.ellipse(dp.px,dp.py,dr,dr*.4,0,0,Math.PI*2);ctx.fillStyle=gc(id,35,25,5,.9);ctx.fill();ctx.strokeStyle=gc(id,255,200,0,.85);ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
+  for(let ring=1;ring<=3;ring++){for(let d=0;d<ring*6;d++){
+    const da=mT*.8+d/(ring*6)*Math.PI*2;
+    const dp2=proj(Math.cos(da)*.025*ring,.2,Math.sin(da)*.01*ring,cx,cy,sc);
+    const gv=.4+.5*Math.sin(mT*2.5+d+ring*2);
+    ctx.beginPath();ctx.arc(dp2.px,dp2.py,1.8,0,Math.PI*2);ctx.fillStyle=gc(id,255,~~(200+gv*55),0,gv);ctx.shadowBlur=4;ctx.shadowColor=gc(id,255,200,0,1);ctx.fill();ctx.shadowBlur=0;
+  }}}
+  // Beam
+  {const id='beam';const bT=proj(0,.22,0,cx,cy,sc),bB=proj(0,1.45,0,cx,cy,sc),bWt=proj(.06,.22,0,cx,cy,sc),bWb=proj(.22,1.45,0,cx,cy,sc);
+  const wo=Math.abs(bWt.px-bT.px),wb=Math.abs(bWb.px-bB.px);
+  const bG=ctx.createLinearGradient(bT.px,bT.py,bB.px,bB.py);bG.addColorStop(0,gc(id,255,200,0,.4));bG.addColorStop(.5,gc(id,255,160,0,.15));bG.addColorStop(1,gc(id,255,160,0,0));
+  ctx.beginPath();ctx.moveTo(bT.px-wo,bT.py);ctx.lineTo(bB.px-wb,bB.py);ctx.lineTo(bB.px+wb,bB.py);ctx.lineTo(bT.px+wo,bT.py);ctx.fillStyle=bG;ctx.fill();
+  for(let p=0;p<10;p++){const prog=((mT*.3+p/10)%1);const py=bT.py+(bB.py-bT.py)*prog;ctx.beginPath();ctx.arc(bT.px,py,2.5,0,Math.PI*2);ctx.fillStyle=gc(id,255,180,0,.85-prog*.8);ctx.shadowBlur=8;ctx.shadowColor=gc(id,255,180,0,.8);ctx.fill();ctx.shadowBlur=0}}
+  // Rectenna
+  {const id='rectenna';const rp=proj(0,1.6,0,cx,cy,sc),rE=proj(.24,1.6,0,cx,cy,sc),rR=Math.abs(rE.px-rp.px)*.85,pulse=.5+.3*Math.sin(mT*1.8),gl=glow(id);
+  if(gl>0){ctx.shadowBlur=gl;ctx.shadowColor=gc(id,0,255,157,1)}
+  ctx.beginPath();ctx.ellipse(rp.px,rp.py,rR,rR*.28,0,0,Math.PI*2);ctx.fillStyle=gc(id,0,60,32,.15+pulse*.08);ctx.fill();ctx.strokeStyle=gc(id,0,255,157,.5+pulse*.35);ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0}
+  // Attitude pods
+  {const id='att';[[.14,0,0],[-.14,0,0],[0,.14,0],[0,-.14,0]].forEach(([ox,oy,oz])=>{
+    const p=proj(ox,oy,oz,cx,cy,sc),p2=proj(ox+.025,oy,oz,cx,cy,sc),r=Math.abs(p2.px-p.px),gl=glow(id);
+    if(gl>0){ctx.shadowBlur=gl;ctx.shadowColor=gc(id,180,0,255,1)}
+    ctx.beginPath();ctx.arc(p.px,p.py,r,0,Math.PI*2);ctx.fillStyle=gc(id,80,35,180,.85);ctx.fill();ctx.strokeStyle=gc(id,180,0,255,.8);ctx.lineWidth=1;ctx.stroke();ctx.shadowBlur=0;
+  })}
+  ctx.textAlign='center';ctx.fillStyle='rgba(0,245,255,0.6)';ctx.font=`bold ${Math.max(10,sc*.035)}px Syne,sans-serif`;
+  if(selPart>=0)ctx.fillText(COMPS_DATA[selPart].name,W/2,22);
+  requestAnimationFrame(drModel);
+}
+
+// ══ ORBIT ══
+let orbitInited=false,orbitMode='geo',orbitT=0;
+function initOrbit(){if(orbitInited)return;orbitInited=true;const oc=document.getElementById('orbit-canvas');function rsz(){oc.width=oc.offsetWidth;oc.height=oc.offsetHeight}rsz();window.addEventListener('resize',rsz);drOrbit()}
+function selectOrbit(id,btn){orbitMode=id;document.querySelectorAll('.orbit-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');document.querySelectorAll('.orbit-info-content').forEach(c=>c.classList.remove('show'));document.getElementById('oi-'+id).classList.add('show')}
+function drOrbit(){
+  if(cur!==4)return;
+  const oc=document.getElementById('orbit-canvas');if(!oc)return;
+  oc.width=oc.offsetWidth;oc.height=oc.offsetHeight;
+  const ctx=oc.getContext('2d');const W=oc.width,H=oc.height,cx=W/2,cy=H*0.45;
+  ctx.clearRect(0,0,W,H);orbitT++;
+  const er=Math.min(W,H)*.15;
+  const eg=ctx.createRadialGradient(cx-er*.25,cy-er*.25,0,cx,cy,er);
+  eg.addColorStop(0,'#3399cc');eg.addColorStop(.5,'#1155aa');eg.addColorStop(1,'#051020');
+  ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.fillStyle=eg;ctx.shadowBlur=22;ctx.shadowColor='rgba(30,100,200,0.4)';ctx.fill();ctx.shadowBlur=0;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.clip();ctx.fillStyle='rgba(20,90,30,0.6)';
+  [{x:-.3,y:-.12,rx:.25,ry:.35},{x:.1,y:-.04,rx:.3,ry:.27}].forEach(c=>{ctx.beginPath();ctx.ellipse(cx+c.x*er,cy+c.y*er,c.rx*er,c.ry*er,.2,0,Math.PI*2);ctx.fill()});ctx.restore();
+  const atm=ctx.createRadialGradient(cx,cy,er,cx,cy,er*1.12);atm.addColorStop(0,'rgba(60,160,255,0.2)');atm.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.arc(cx,cy,er*1.12,0,Math.PI*2);ctx.fillStyle=atm;ctx.fill();
+  if(orbitMode==='lunar'||orbitMode==='cislunar'){
+    const mDist=Math.min(W,H)*.43;const mA=orbitT*.004;
+    const mX=cx+Math.cos(mA)*mDist,mY=cy+Math.sin(mA)*mDist*.36,mR=20;
+    ctx.beginPath();ctx.ellipse(cx,cy,mDist,mDist*.36,0,0,Math.PI*2);ctx.strokeStyle='rgba(200,180,255,0.15)';ctx.lineWidth=1;ctx.setLineDash([3,10]);ctx.stroke();ctx.setLineDash([]);
+    const mg=ctx.createRadialGradient(mX-mR*.25,mY-mR*.25,0,mX,mY,mR);mg.addColorStop(0,'rgba(210,205,195,0.98)');mg.addColorStop(.7,'rgba(165,158,148,0.95)');mg.addColorStop(1,'rgba(100,95,88,0.85)');
+    ctx.beginPath();ctx.arc(mX,mY,mR,0,Math.PI*2);ctx.fillStyle=mg;ctx.shadowBlur=18;ctx.shadowColor='rgba(180,180,200,0.4)';ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(80,78,72,0.4)';[[mX-5,mY-3,2.5],[mX+4,mY+5,3.2],[mX-1.5,mY+3,1.8]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()});
+    if(orbitMode==='lunar'){ctx.save();ctx.translate(mX,mY-mR-5);ctx.fillStyle='rgba(200,200,255,0.9)';ctx.fillRect(-3,-2,6,4);ctx.fillStyle='rgba(0,100,220,0.85)';ctx.fillRect(-10,-1.5,5,3);ctx.fillRect(4,-1.5,5,3);ctx.restore();
+      for(let p=0;p<8;p++){const prog=((orbitT*.007+p/8)%1);const px=mX+(cx-mX)*prog,py=mY+(cy-mY)*prog;ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fillStyle=`rgba(200,200,255,${.8-prog*.75})`;ctx.shadowBlur=6;ctx.shadowColor='rgba(200,200,255,0.8)';ctx.fill();ctx.shadowBlur=0}
+      ctx.fillStyle='rgba(180,180,220,0.5)';ctx.font='9px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('LUNAR STATION',mX,mY+mR+14)}
+    if(orbitMode==='cislunar'){const l1x=cx+(mX-cx)*.85,l1y=cy+(mY-cy)*.85;ctx.beginPath();ctx.arc(l1x,l1y,7,0,Math.PI*2);ctx.fillStyle='rgba(0,245,255,0.8)';ctx.shadowBlur=16;ctx.shadowColor='rgba(0,245,255,0.9)';ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(0,245,255,0.7)';ctx.font='bold 9px Syne,monospace';ctx.textAlign='center';ctx.fillText('L1',l1x,l1y-12)}
+  }
+  const orbits=[{key:'leo',r:Math.min(W,H)*.25,spd:.018,col:'#69f0ae',label:'LEO',lbl2:'~90 min orbit'},{key:'sso',r:Math.min(W,H)*.33,spd:.012,col:'#ffab40',label:'SSO',lbl2:'~700 km'},{key:'geo',r:Math.min(W,H)*.48,spd:.003,col:'#00f5ff',label:'GEO',lbl2:'35,786 km'}];
+  orbits.forEach(o=>{
+    const isA=orbitMode===o.key;if(orbitMode==='lunar'||orbitMode==='cislunar')return;
+    ctx.beginPath();ctx.ellipse(cx,cy,o.r,o.r*.4,0,0,Math.PI*2);ctx.strokeStyle=isA?o.col+'55':o.col+'18';ctx.lineWidth=isA?1.5:.8;ctx.setLineDash([4,8]);ctx.stroke();ctx.setLineDash([]);
+    const sa=orbitT*o.spd,sx=cx+Math.cos(sa)*o.r,sy=cy+Math.sin(sa)*o.r*.4;
+    const sz=isA?1.8:.7;ctx.save();ctx.translate(sx,sy);ctx.rotate(sa);ctx.globalAlpha=isA?1:.35;
+    ctx.fillStyle='#ccc';ctx.fillRect(-sz*4,-sz*2,sz*8,sz*4);ctx.fillStyle=o.col;ctx.fillRect(-sz*14,-sz*1.5,sz*9,sz*3);ctx.fillRect(sz*4,-sz*1.5,sz*9,sz*3);ctx.restore();ctx.globalAlpha=1;
+    if(isA){for(let p=0;p<7;p++){const prog=((orbitT*.016+p/7)%1);const px=sx+(cx-sx)*prog,py=sy+(cy-sy)*prog;ctx.beginPath();ctx.arc(px,py,2.5,0,Math.PI*2);ctx.fillStyle=o.col;ctx.shadowBlur=8;ctx.shadowColor=o.col;ctx.globalAlpha=.8-prog*.75;ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0}
+      ctx.fillStyle=o.col;ctx.font='bold 10px Syne,monospace';ctx.textAlign='center';ctx.fillText(o.label,cx,cy-o.r*.4-10);ctx.fillStyle='rgba(200,230,255,0.5)';ctx.font='8px DM Mono,monospace';ctx.fillText(o.lbl2,cx,cy-o.r*.4-22)}
+  });
+  ctx.fillStyle='#fffde7';ctx.font=`${Math.min(18,W*.04)}px sans-serif`;ctx.textAlign='center';ctx.fillText('☀',cx+Math.min(W,H)*.5,cy-Math.min(W,H)*.12);
+  requestAnimationFrame(drOrbit);
+}
+
+// ══ BEAM CANVAS ══
+let beamInited=false,beamT=0,beamMode='micro';
+function setBeamMode(mode){
+  beamMode=mode;
+  document.getElementById('mc-micro').classList.toggle('active-mode',mode==='micro');
+  document.getElementById('mc-laser').classList.toggle('active-mode',mode==='laser');
+}
+function initBeam(){if(beamInited)return;beamInited=true;const bc=document.getElementById('beam-canvas');function rsz(){bc.width=bc.offsetWidth;bc.height=bc.offsetHeight}rsz();window.addEventListener('resize',rsz);drBeam()}
+function drBeam(){
+  if(cur!==5)return;
+  const bc=document.getElementById('beam-canvas');if(!bc)return;
+  bc.width=bc.offsetWidth;bc.height=bc.offsetHeight;
+  const ctx=bc.getContext('2d');const W=bc.width,H=bc.height,cx=W/2;
+  ctx.clearRect(0,0,W,H);beamT++;
+  const isMicro=beamMode==='micro';
+  const beamCol=isMicro?[0,245,255]:[255,80,40];
+  const bc2=`rgba(${beamCol[0]},${beamCol[1]},${beamCol[2]},`;
+  // Space bg
+  const spg=ctx.createLinearGradient(0,0,0,H);spg.addColorStop(0,'rgba(0,4,20,0.95)');spg.addColorStop(.55,'rgba(0,10,35,0.6)');spg.addColorStop(1,'transparent');
+  ctx.fillStyle=spg;ctx.fillRect(0,0,W,H);
+  for(let s=0;s<25;s++){const sx=(s*71+beamT*.08)%W,sy=(s*47)%(H*.5);ctx.beginPath();ctx.arc(sx,sy,.8,0,Math.PI*2);ctx.fillStyle='rgba(190,220,255,0.35)';ctx.fill()}
+  // Satellite
+  const satY=H*.08;
+  ctx.save();ctx.translate(cx,satY+12);
+  const sbr=.7+.2*Math.sin(beamT*.04);ctx.shadowBlur=25;ctx.shadowColor=`rgba(${beamCol[0]},${beamCol[1]},${beamCol[2]},${sbr})`;
+  ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle=`rgba(${beamCol[0]},${beamCol[1]},${beamCol[2]},${sbr})`;ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(0,80,200,0.9)';ctx.fillRect(-W*.18,7,W*.13,7);ctx.fillRect(W*.05,7,W*.13,7);
+  if(isMicro){for(let c=0;c<5;c++){ctx.strokeStyle='rgba(0,180,255,0.3)';ctx.lineWidth=.5;ctx.strokeRect(-W*.18+c*W*.026,7,W*.026,7);ctx.strokeRect(W*.05+c*W*.026,7,W*.026,7)}}
+  ctx.restore();
+  // Mode label
+  ctx.fillStyle=bc2+'0.7)';ctx.font='bold 11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText(isMicro?'MICROWAVE 2.45 GHz':'LASER BEAM (LET)',cx,satY+40);
+  // Atmosphere
+  const atmTop=H*.37,atmH=H*.09;
+  if(isMicro){
+    const atmG=ctx.createLinearGradient(0,atmTop,0,atmTop+atmH);atmG.addColorStop(0,'rgba(80,180,255,0)');atmG.addColorStop(.5,'rgba(80,180,255,0.09)');atmG.addColorStop(1,'rgba(80,180,255,0)');
+    ctx.fillStyle=atmG;ctx.fillRect(0,atmTop,W,atmH);
+    ctx.fillStyle='rgba(100,200,255,0.3)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('ATMOSPHERE · <2% microwave loss',cx,atmTop+atmH*.55);
+  }else{
+    const atmG=ctx.createLinearGradient(0,atmTop,0,atmTop+atmH);atmG.addColorStop(0,'rgba(255,80,40,0)');atmG.addColorStop(.5,'rgba(255,80,40,0.18)');atmG.addColorStop(1,'rgba(255,80,40,0)');
+    ctx.fillStyle=atmG;ctx.fillRect(0,atmTop,W,atmH);
+    ctx.fillStyle='rgba(255,120,80,0.5)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('ATMOSPHERE · LASER SIGNIFICANTLY ABSORBED BY CLOUDS',cx,atmTop+atmH*.55);
+  }
+  // Earth
+  const earthY=H-H*.12;
+  const earthG=ctx.createLinearGradient(0,earthY,0,H);earthG.addColorStop(0,'rgba(20,65,115,0.4)');earthG.addColorStop(1,'rgba(5,18,40,0.8)');
+  ctx.fillStyle=earthG;ctx.fillRect(0,earthY,W,H-earthY);
+  ctx.beginPath();ctx.ellipse(cx,H+H*.32,W*.65,H*.42,0,0,Math.PI*2);ctx.strokeStyle='rgba(40,120,200,0.4)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='rgba(20,80,35,0.3)';ctx.beginPath();ctx.ellipse(cx-W*.12,earthY+12,W*.1,11,.2,0,Math.PI*2);ctx.fill();
+  // Beam
+  const bSpread=isMicro?W*.32:W*.06;
+  const bG=ctx.createLinearGradient(cx,satY+24,cx,earthY);
+  bG.addColorStop(0,bc2+'0.38)');bG.addColorStop(.45,bc2+'0.12)');bG.addColorStop(1,bc2+'0)');
+  ctx.beginPath();ctx.moveTo(cx-5,satY+24);ctx.lineTo(cx-bSpread,earthY);ctx.lineTo(cx+bSpread,earthY);ctx.lineTo(cx+5,satY+24);ctx.fillStyle=bG;ctx.fill();
+  for(let p=0;p<12;p++){const prog=((beamT*.014+p/12)%1);const py=satY+24+(earthY-satY-24)*prog;ctx.beginPath();ctx.arc(cx,py,2.5,0,Math.PI*2);ctx.fillStyle=bc2+(`.85-prog*.8)`);ctx.shadowBlur=10;ctx.shadowColor=bc2+'0.8)';ctx.fill();ctx.shadowBlur=0}
+  // Receiver
+  const rY=earthY+8,rR=isMicro?W*.28:W*.06,rpulse=.5+.3*Math.sin(beamT*.05);
+  ctx.beginPath();ctx.ellipse(cx,rY,rR,rR*.17,0,0,Math.PI*2);ctx.fillStyle=bc2+`${.07+rpulse*.05})`;ctx.fill();ctx.strokeStyle=bc2+`${.45+rpulse*.35})`;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=bc2+'0.55)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText(isMicro?'RECTENNA — 77%+ efficiency':'PV CELLS — ~30–50% efficiency',cx,rY+rR*.17+14);
+  requestAnimationFrame(drBeam);
+}
+
+// ══ SAR CANVAS ══
+let sarInited=false,sarT=0;
+function initSar(){if(sarInited)return;sarInited=true;const sc=document.getElementById('sar-canvas');if(!sc)return;sc.width=sc.offsetWidth;sc.height=220;drSar()}
+function drSar(){
+  if(cur!==10)return;
+  const sc=document.getElementById('sar-canvas');if(!sc)return;
+  sc.width=sc.offsetWidth;sc.height=220;
+  const ctx=sc.getContext('2d');const W=sc.width,H=sc.height;
+  ctx.clearRect(0,0,W,H);sarT++;
+  const bars=[{label:'EU Limit',val:2,col:'#ffd060'},{label:'US FCC',val:1.6,col:'#00f5ff'},{label:'Russia',val:2,col:'#69f0ae'},{label:'SBSP beam\n(safe zone)',val:.01,col:'#00ff9d'},{label:'Wi-Fi\nRouter',val:.001,col:'rgba(200,230,255,0.5)'}];
+  const max=2.2,bW=(W-60)/(bars.length),pH=H-60;
+  ctx.fillStyle='rgba(0,20,55,0.6)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(0,245,255,0.1)';ctx.fillRect(30,20,W-40,pH);
+  bars.forEach((b,i)=>{
+    const bH=(b.val/max)*pH,x=30+i*bW+bW*.1,w=bW*.8;
+    const pulse=1+.05*Math.sin(sarT*.05+i);
+    const grad=ctx.createLinearGradient(x,H-40-bH,x,H-40);
+    grad.addColorStop(0,b.col);grad.addColorStop(1,b.col.replace(')',',0.3)').replace('rgba','rgba').replace('rgb(','rgba(').split(')')[0]+',0.2)');
+    ctx.fillStyle=grad;
+    ctx.shadowBlur=12;ctx.shadowColor=b.col;
+    ctx.fillRect(x,H-40-bH*pulse,w,bH*pulse);ctx.shadowBlur=0;
+    const lns=b.label.split('\n');ctx.fillStyle='rgba(200,230,255,0.7)';ctx.font='7px DM Mono,monospace';ctx.textAlign='center';
+    lns.forEach((ln,j)=>ctx.fillText(ln,x+w/2,H-22+j*10));
+    ctx.fillStyle=b.col;ctx.font='bold 8px Syne,monospace';ctx.fillText(b.val+'W/kg',x+w/2,H-42-bH);
+  });
+  ctx.fillStyle='rgba(0,245,255,0.5)';ctx.font='8px DM Mono,monospace';ctx.textAlign='left';ctx.fillText('SAR (W/kg)',4,16);
+  requestAnimationFrame(drSar);
+}
+
+// ══ ECO CANVAS ══
+let ecoInited=false,ecoT=0;
+function initEco(){if(ecoInited)return;ecoInited=true;const ec=document.getElementById('eco-canvas');if(!ec)return;ec.width=ec.offsetWidth;ec.height=ec.offsetHeight;drEco()}
+function drEco(){
+  if(cur!==11)return;
+  const ec=document.getElementById('eco-canvas');if(!ec)return;
+  ec.width=ec.offsetWidth;ec.height=ec.offsetHeight;
+  const ctx=ec.getContext('2d');const W=ec.width,H=ec.height;
+  ctx.clearRect(0,0,W,H);ecoT++;
+  // Cost comparison bars
+  ctx.fillStyle='rgba(0,20,55,0.6)';ctx.fillRect(0,0,W,H);
+  const items=[{label:'SBSP Launch',cost:200,col:'#ff3a5c'},{label:'SBSP Assembly',cost:150,col:'#ffd060'},{label:'SBSP Ops/yr',cost:30,col:'#00f5ff'},{label:'Ground Solar (equiv)',cost:8,col:'#00ff9d'}];
+  const max=250,bH=Math.min(28,(H-70)/(items.length+.5));
+  ctx.fillStyle='rgba(0,245,255,0.08)';ctx.fillRect(20,20,W-30,H-50);
+  ctx.fillStyle='rgba(0,245,255,0.5)';ctx.font='8px DM Mono,monospace';ctx.textAlign='left';ctx.fillText('RELATIVE COST COMPARISON (Billion $)',24,16);
+  items.forEach((b,i)=>{
+    const bW=((b.cost/max)*(W-130));
+    const y=30+i*(bH+6);const pulse=1+.04*Math.sin(ecoT*.04+i);
+    const grad=ctx.createLinearGradient(100,y,100+bW*pulse,y);grad.addColorStop(0,b.col);grad.addColorStop(1,b.col.replace('#','rgba(').replace(/([0-9a-f]{2})/gi,m=>parseInt(m,16)+',').slice(0,-1)+',0.3)');
+    ctx.fillStyle=b.col;ctx.font='9px DM Mono,monospace';ctx.textAlign='right';ctx.fillText(b.label,95,y+bH*.65);
+    ctx.fillStyle=grad;ctx.shadowBlur=8;ctx.shadowColor=b.col;ctx.fillRect(100,y,bW*pulse,bH);ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='bold 9px Syne,monospace';ctx.textAlign='left';ctx.fillText('$'+b.cost+'B',105+bW*pulse,y+bH*.65);
+  });
+  ctx.fillStyle='rgba(255,208,96,0.6)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('Reusable rockets could dramatically reduce SBSP launch costs in future',W/2,H-8);
+  requestAnimationFrame(drEco);
+}
+
+// ══ CONCLUSION CANVAS ══
+let conclInited=false,conclT=0;
+function initConcl(){if(conclInited)return;conclInited=true;const cc=document.getElementById('concl-canvas');function rsz(){cc.width=cc.offsetWidth;cc.height=cc.offsetHeight}rsz();window.addEventListener('resize',rsz);drConcl()}
+function drConcl(){
+  if(cur!==12)return;
+  const cc=document.getElementById('concl-canvas');if(!cc)return;
+  cc.width=cc.offsetWidth;cc.height=cc.offsetHeight;
+  const ctx=cc.getContext('2d');const W=cc.width,H=cc.height,cx=W/2,cy=H/2;
+  ctx.clearRect(0,0,W,H);conclT++;
+  const er=Math.min(W,H)*.2;
+  const eg=ctx.createRadialGradient(cx-er*.2,cy-er*.2,0,cx,cy,er);
+  eg.addColorStop(0,'#3399cc');eg.addColorStop(.5,'#1155aa');eg.addColorStop(1,'#051020');
+  ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.fillStyle=eg;ctx.shadowBlur=22;ctx.shadowColor='rgba(30,100,200,0.5)';ctx.fill();ctx.shadowBlur=0;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.clip();ctx.fillStyle='rgba(20,90,30,0.55)';ctx.beginPath();ctx.ellipse(cx-er*.28,cy-er*.1,er*.25,er*.35,.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(cx+er*.1,cy-er*.04,er*.3,er*.26,.1,0,Math.PI*2);ctx.fill();ctx.restore();
+  const atm=ctx.createRadialGradient(cx,cy,er,cx,cy,er*1.15);atm.addColorStop(0,'rgba(60,160,255,0.22)');atm.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(cx,cy,er*1.15,0,Math.PI*2);ctx.fillStyle=atm;ctx.fill();
+  for(let ri=0;ri<5;ri++){const nd=5+ri*5;for(let d=0;d<nd;d++){const da=conclT*.01*(1-ri*.08)+d*Math.PI*2/nd;const r2=er*1.3+ri*Math.min(W,H)*.07;const dx=cx+Math.cos(da)*r2,dy=cy+Math.sin(da)*r2*.4;ctx.beginPath();ctx.arc(dx,dy,1.8,0,Math.PI*2);const cols=['#ffd060','#00f5ff','#ff6030','rgba(200,255,255,0.7)','#00ff9d'];ctx.fillStyle=cols[ri];ctx.shadowBlur=6;ctx.shadowColor=cols[ri];ctx.fill();ctx.shadowBlur=0}}
+  for(let ray=0;ray<8;ray++){const ra=ray*Math.PI/4+conclT*.005;const rg=ctx.createLinearGradient(cx,cy,cx+Math.cos(ra)*er*.9,cy+Math.sin(ra)*er*.9);rg.addColorStop(0,'rgba(255,220,80,0.3)');rg.addColorStop(1,'transparent');ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ra)*er*.9,cy+Math.sin(ra)*er*.9);ctx.strokeStyle=rg;ctx.lineWidth=2;ctx.stroke()}
+  requestAnimationFrame(drConcl);
+}
+
+// MODAL
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').onclick=function(e){if(e.target===this)closeModal()}
+</script>
+</body>
+</html>
